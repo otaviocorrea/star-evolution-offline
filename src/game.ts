@@ -581,7 +581,11 @@ export function powers(
   function side(role: number, i: number) {
     const a = q.filter((_, j) => rs[j] === role);
     const wide = a[round((i * (a.length - 1)) / 2)] || 0;
-    return mean(a) * 0.5 + wide * 0.5 + (a.length - (role === 1 ? 4 : 2)) * 2;
+    return (
+      mean(a) * 0.5 +
+      wide * 0.5 +
+      (a.length - (role === 1 ? 4 : 2)) * (role === 1 ? 5 : 3)
+    );
   }
   return [0, 1, 2, 3, 4, 5, 6].map((i) =>
     round(
@@ -589,7 +593,7 @@ export function powers(
         tacticalEffect(plan, i) +
         (i === 3
           ? mean(q.filter((_, j) => rs[j] === 2)) +
-            2 * (rs.filter((r) => r === 2).length - 4)
+            3.5 * (rs.filter((r) => r === 2).length - 4)
           : i < 3
             ? side(1, i) * 0.7 + (q[0] || 0) * 0.3 - 4 * (style - 1)
             : side(3, i - 4) + 4 * (style - 1)),
@@ -793,7 +797,7 @@ function match(g: Game, f: Fixture): Match {
         kind === 4
           ? 0.74
           : clamp(
-              0.19 + edge * 0.006 + (shooter.s[action] - 50) * 0.002,
+              0.165 + edge * 0.006 + (shooter.s[action] - 50) * 0.002,
               0.045,
               0.58,
             );
