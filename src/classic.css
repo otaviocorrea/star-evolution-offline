@@ -1,0 +1,849 @@
+html,
+body,
+#root {
+  height: 100%;
+  overflow: hidden;
+  background: #000 !important;
+}
+.classic {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  color: #b1b1b1;
+  font:
+    bold 12px/1.28 Verdana,
+    Arial,
+    sans-serif;
+  user-select: none;
+  --fg: #aacaa6;
+  --paper: #1e2417;
+  --btn: #3f553c;
+  --edge: #363836;
+}
+.classic button {
+  background: none;
+  color: var(--fg);
+  border: 0;
+  border-radius: 0;
+  padding: 0;
+  font:
+    bold 12px Verdana,
+    Arial;
+  transition: none;
+}
+.classic button:hover:not(:disabled) {
+  background: none;
+  color: white;
+  text-decoration: underline;
+}
+.classic button:disabled {
+  opacity: 1;
+  color: #678164;
+}
+.classic button:focus-visible {
+  outline: 1px dotted white;
+}
+.classic p {
+  color: #b1b1b1;
+  margin: 10px 5px;
+}
+.classic em,
+.classic .me {
+  color: #7daf78;
+  font-style: normal;
+}
+.classic i {
+  color: #b47870;
+  font-style: normal;
+}
+.classic small {
+  font: inherit;
+  color: #aaa;
+}
+.classic h2,
+.classic h3,
+.classic h4 {
+  font:
+    14px Star,
+    Verdana;
+  margin: 12px;
+  color: silver;
+}
+.classic input,
+.classic select,
+.classic textarea {
+  color: silver;
+  border: 2px inset #aaa;
+  background: #1e2417;
+  border-radius: 0;
+  padding: 0 4px;
+  margin: 1px;
+  display: inline-block;
+  width: 164px;
+  height: 22px;
+  font: 700 11px Verdana;
+}
+.classic textarea {
+  width: 448px;
+  height: 206px;
+}
+.classic .bevel,
+.legacy button:not(.pitchline) {
+  background: #3f553c;
+  color: #aacaa6;
+  border: 2px outset #bbb;
+  padding: 3px 15px;
+  min-width: 70px;
+}
+.classic .bevel:hover:not(:disabled),
+.legacy button:hover:not(:disabled) {
+  background: #5e7e58;
+}
+.classic .topbar,
+.classic .bottom {
+  position: absolute;
+  width: 1024px;
+  height: 67px;
+  left: 0;
+  top: 0;
+  background: url(./classic/TopBackground.jpg) center top;
+}
+.classic .topbar > button {
+  position: absolute;
+  top: 0;
+  height: 32px;
+  color: silver;
+  font:
+    13px Star,
+    Arial;
+}
+.classic .topbar > button:hover {
+  text-decoration: none;
+  color: #d1efd1;
+}
+.classic .topbar .ico {
+  top: 0;
+  left: 481px;
+  height: 64px;
+}
+.classic .topbar .ico + .ico {
+  top: 34px;
+  left: 0;
+  height: 32px;
+}
+.classic .topbar > div:first-of-type {
+  position: absolute;
+  top: 39px;
+  left: 60px;
+  width: 400px;
+  text-align: center;
+  font:
+    21px Star,
+    Arial;
+  color: silver;
+}
+.classic .clock {
+  position: absolute;
+  top: 44px;
+  right: 17px;
+}
+.classic .clock button {
+  font-size: 11px;
+}
+.classic .bottom {
+  height: 64px;
+  top: auto;
+  bottom: 0;
+  background-image: url(./classic/BottomBackground.jpg);
+  padding: 22px 0 0 238px;
+  display: flex;
+  align-items: center;
+  gap: 13px;
+}
+.bottom button {
+  min-width: 33px;
+  color: silver;
+}
+.bottom button:nth-child(n + 7) {
+  min-width: 78px;
+  font: 13px Star;
+}
+.bottom .exit {
+  position: absolute;
+  right: 4px;
+}
+.offline {
+  position: absolute;
+  top: 22px;
+  left: 18px;
+  text-align: center;
+  font-size: 10px;
+}
+.stage {
+  position: absolute;
+  width: 1016px;
+  height: 580px;
+  left: 4px;
+  top: calc(50% - 286px);
+  background: url(./classic/Background.jpg) center no-repeat;
+}
+.classicPanel {
+  position: absolute;
+  overflow: hidden;
+}
+.head {
+  position: relative;
+  width: 493px;
+  height: 34px;
+  background:
+    url(./classic/MolduraTopo.bmp) top center no-repeat,
+    url(./classic/MolduraBaixo.bmp) bottom center/489px 5px no-repeat;
+  font:
+    13px/33px Star,
+    Arial;
+  text-align: center;
+  color: silver;
+}
+.head button {
+  position: absolute;
+  right: 19px;
+  top: 7px;
+}
+.inside {
+  padding: 4px 9px;
+  height: calc(100% - 34px);
+  overflow: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #425440 #070907;
+}
+.framed .head {
+  height: 30px;
+  background: url(./classic/MolduraTopo.bmp) center no-repeat;
+}
+.framed .inside {
+  position: relative;
+  height: calc(100% - 30px);
+  background:
+    url(./classic/MolduraEsq.jpg) left repeat-y,
+    url(./classic/MolduraDir.jpg) right repeat-y,
+    url(./classic/MolduraBaixo.bmp) center bottom/100% 6px no-repeat,
+    #000;
+  padding: 2px 10px 9px;
+}
+.field {
+  display: grid;
+  grid-template-columns: 175px 1fr;
+  gap: 6px;
+  min-height: 20px;
+  align-items: center;
+}
+.field > b {
+  text-align: right;
+  color: #b1b1b1;
+}
+.field > span {
+  color: var(--fg);
+}
+.field img,
+.playerline img {
+  vertical-align: middle;
+}
+.clubFields {
+  margin-top: 4px;
+}
+.clubFields .field {
+  grid-template-columns: 132px 1fr;
+}
+.classicPanel:first-child:has(.clubFields) .head {
+  font-size: 19px;
+}
+.stage .badgePic,
+.stage .kitPic,
+.stage .announceLink,
+.stage .cupLink {
+  position: absolute;
+  left: 554px;
+  top: 58px;
+}
+.stage .kitPic {
+  left: 848px;
+  top: 96px;
+}
+.stage .announceLink,
+.stage .cupLink {
+  left: 514px;
+  top: 318px;
+  width: 245px;
+}
+.stage .cupLink {
+  left: 762px;
+}
+.news,
+.announce {
+  font:
+    12px/26px Verdana,
+    Arial;
+  color: #ddd;
+}
+.announce {
+  color: #00a3ff;
+  text-align: center;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+.spread {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 7px;
+  min-height: 22px;
+}
+.pager {
+  text-align: center;
+}
+.pager button {
+  font-size: 18px;
+  margin: 0 10px;
+}
+.fixturelist > div {
+  height: 43px;
+}
+.fixturelist .spread {
+  font-size: 11px;
+  height: 21px;
+}
+.classic .fixture {
+  background: var(--btn);
+  color: var(--fg);
+  display: flex;
+  justify-content: space-evenly;
+  width: 100%;
+  align-items: center;
+  min-height: 17px;
+  margin-bottom: 2px;
+}
+.classic button.fixture:hover:not(:disabled) {
+  background: #5e7e58;
+}
+.fixture span {
+  width: 46%;
+  white-space: nowrap;
+  overflow: hidden;
+}
+.fixture b {
+  width: 10%;
+  border-inline: 3px solid #000;
+}
+.classic table {
+  width: 100%;
+  font: bold 11px Verdana;
+  text-align: center;
+}
+.classic th,
+.classic td {
+  border: none;
+  text-align: center;
+  padding: 5px 3px;
+  color: inherit;
+}
+.classic th:first-child,
+.classic td:first-child {
+  text-align: left;
+}
+.classic .framed tr {
+  height: 31px;
+}
+.classic .framed tr:nth-child(1),
+.classic .framed thead tr {
+  border-bottom: 1px solid #59624e;
+}
+.three {
+  display: grid;
+  grid-template-columns: 15% 43% 42%;
+  font-size: 11px;
+  line-height: 16px;
+  padding-left: 15px;
+  color: var(--fg);
+}
+.playerline {
+  display: flex;
+  align-items: center;
+  text-align: left;
+  height: 90px;
+  margin: 0 0 3px;
+  width: 100%;
+  overflow: hidden;
+  gap: 4px;
+}
+.classic .playerline:not(.auction) {
+  background: #3f553c;
+}
+.classic .playerline:hover:not(.auction) {
+  background: #5e7e58;
+}
+.playerline canvas {
+  flex: none;
+}
+.playerline > div {
+  flex: 1;
+  font-size: 10px;
+}
+.playerline b {
+  font-size: 12px;
+}
+.mini {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  font-size: 9px;
+  color: #bdbdbd;
+  margin-top: 4px;
+  line-height: 12px;
+}
+.playerline.compact {
+  height: 21px;
+}
+.bio {
+  display: grid;
+  grid-template-columns: 1fr 150px;
+  align-items: start;
+  margin: 5px 12px 30px 0;
+}
+.bio .field {
+  grid-template-columns: 130px 1fr;
+  min-height: 18px;
+}
+.attrs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  margin: 20px 0;
+}
+.attrs span {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  line-height: 18px;
+}
+.attrs b {
+  color: var(--fg);
+}
+.attrs span:nth-child(5),
+.attrs span:nth-child(6) {
+  margin-top: 10px;
+}
+.auctionpop,
+.windowsBox {
+  position: absolute;
+  left: 515px;
+  top: -24px;
+  background: black;
+  width: 500px;
+  padding: 0 5px 10px;
+  z-index: 4;
+  border: 1px solid #555;
+}
+.windows {
+  color: #111;
+  background: #eee;
+  padding: 4px;
+  font: 12px Arial;
+  margin-bottom: 4px;
+}
+.windows button {
+  float: right;
+  background: #a63830;
+  color: white;
+  width: 17px;
+}
+.windowsBox {
+  left: 245px;
+  top: 60px;
+  width: 580px;
+  height: 400px;
+}
+.windowsBox .field {
+  height: 36px;
+}
+.windowsBox input {
+  width: 30px;
+}
+.filters {
+  padding-top: 25px;
+}
+.filters center {
+  margin: 30px 0;
+}
+.filtergrid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 18px 4px;
+  margin-bottom: 30px;
+  text-align: center;
+}
+.filtergrid select {
+  width: 110px;
+  display: block;
+}
+.training .field {
+  height: 22px;
+}
+.training .staff {
+  position: absolute;
+  right: 16px;
+  top: 100px;
+}
+.training .classicPanel:last-child .field {
+  grid-template-columns: 235px 1fr;
+  height: 28px;
+}
+.works {
+  display: grid;
+  grid-template-columns: 330px 105px;
+  padding-top: 5px;
+}
+.works .fixture {
+  display: block;
+  font-size: 11px;
+}
+.works img {
+  display: block;
+}
+.financial {
+  padding: 0 20px;
+}
+.financial .field {
+  grid-template-columns: 225px 150px;
+  text-align: right;
+  height: 22px;
+}
+.financial h4:nth-of-type(n + 2) {
+  margin-left: 45px;
+}
+.financial h4 {
+  color: #cac4ac;
+}
+.financial .field:has(b) + .field:nth-of-type(5) {
+  border-top: 1px solid #6a6756;
+}
+.transaction {
+  min-height: 128px;
+  margin-top: 20px;
+}
+.transaction .spread {
+  width: 100%;
+}
+.mail {
+  display: block;
+  text-align: left;
+  margin-bottom: 9px;
+}
+.statsPage {
+  width: 1016px;
+  height: 580px;
+  position: relative;
+  background: url(./classic/StatsBackground.bmp);
+}
+.statsPage h2 {
+  margin: 0;
+  padding: 23px;
+}
+.statsPage > div {
+  position: absolute;
+  left: 40px;
+  top: 145px;
+  width: 240px;
+}
+.statsPage article {
+  position: absolute;
+  left: 310px;
+  top: 33px;
+  width: 633px;
+}
+.statsPage td {
+  height: 21px;
+  padding: 1px;
+}
+.statsPage .close {
+  position: absolute;
+  right: 17px;
+  top: 7px;
+  font-size: 19px;
+}
+.statsPage .fixture {
+  margin: 8px;
+  text-align: left;
+  justify-content: start;
+}
+.oldArena {
+  position: absolute;
+  right: 25px;
+  top: 165px;
+  width: 468px;
+  height: 315px;
+  background: #365934;
+  isolation: isolate;
+}
+.oldArena .arena {
+  width: 100%;
+}
+.agency {
+  padding: 19px 14px;
+  height: 555px;
+  overflow: auto;
+}
+.agency table {
+  margin: 12px 0;
+  min-height: 200px;
+}
+.agency select {
+  width: 220px;
+}
+.legacy {
+  position: absolute;
+  inset: 19px 7px 12px 14px;
+  overflow: auto;
+}
+.legacy .grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 9px;
+}
+.legacy section {
+  background: none;
+  border: 0;
+  padding: 0;
+  margin: 0;
+}
+.legacy h2 {
+  background: url(./classic/MolduraTopo.bmp) no-repeat top center;
+  line-height: 30px;
+  text-align: center;
+  margin: 0 0 10px;
+  font-size: 13px;
+  width: 100%;
+}
+.legacy .row,
+.legacy label {
+  margin: 0;
+  padding: 2px;
+  font-size: 11px;
+}
+.legacy select {
+  width: 210px;
+}
+.legacy .pitch {
+  background: url(./classic/LineupBackground.jpg) center/cover;
+  width: 315px;
+  height: 455px;
+  margin: auto;
+  border: none;
+}
+.legacy .pitch:before,
+.legacy .pitch:after {
+  display: none;
+}
+.legacy .pitchline {
+  height: 110px;
+}
+.legacy .pitchline b {
+  background: #e0e0db;
+  border: 1px solid #777;
+  width: 25px;
+  height: 25px;
+}
+.legacy .full {
+  margin: 1px 0;
+}
+.shade {
+  background: #000d;
+}
+.replay {
+  border: 2px outset #777;
+  background: #000 url(./classic/Background.jpg) center no-repeat;
+  color: silver;
+  border-radius: 0;
+  font: bold 12px Verdana;
+}
+.replay .score,
+.replay .feed,
+.replay button {
+  border-radius: 0;
+  background: #1e2417;
+  color: silver;
+}
+.replay button {
+  padding: 5px;
+  border: 2px outset #888;
+}
+.replay .score strong,
+.replay .green {
+  color: #aacaa6;
+}
+.classicPanel {
+  width: 493px;
+}
+.bleachers {
+  padding: 20px;
+}
+.sectors {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  align-items: center;
+  grid-auto-rows: 57px;
+  border-bottom: 1px solid #475744;
+  margin-bottom: 12px;
+}
+.bleachers label {
+  display: inline-block;
+  width: 49%;
+  margin-bottom: 10px;
+}
+.bleachers select {
+  width: 90%;
+}
+.bleachers input {
+  width: 60%;
+}
+.identity {
+  padding: 14px;
+}
+.identity .field {
+  height: 37px;
+  grid-template-columns: 145px 1fr;
+}
+.identity input {
+  max-width: 265px;
+}
+.identity input[type="color"] {
+  height: 28px;
+  width: 120px;
+  padding: 1px;
+  cursor: pointer;
+}
+.badgePic span {
+  display: block;
+}
+.stage .badgePic {
+  top: 43px;
+}
+.classic .newsItem {
+  display: block;
+  width: 100%;
+  text-align: left;
+  line-height: 25px;
+  font-weight: 400;
+}
+.classic button:not(:disabled) {
+  cursor: pointer;
+}
+.classic button:disabled {
+  cursor: not-allowed;
+  opacity: 0.62;
+}
+.viewer {
+  position: absolute;
+  left: 516px;
+  right: 7px;
+  top: 19px;
+  height: 540px;
+  display: grid;
+  grid-template-rows: 34px 1fr 35px 22px;
+  background: #080d09;
+  border: 1px solid #424c40;
+  padding: 0 6px;
+}
+.viewer.enlarged {
+  left: 8px;
+  z-index: 5;
+}
+.viewTitle {
+  text-align: center;
+  line-height: 34px;
+  color: #cce0bf;
+}
+.canvasHost {
+  min-height: 0;
+  min-width: 0;
+  overflow: hidden;
+  cursor: grab;
+}
+.canvasHost:active {
+  cursor: grabbing;
+}
+.viewer .spread {
+  align-items: center;
+}
+.classic .head .headAction {
+  position: static;
+  font: inherit;
+  max-width: 410px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.kitPic span {
+  display: block;
+}
+.directory {
+  position: absolute;
+  inset: 35px 92px;
+  background: #070b07;
+  border: 1px solid #485447;
+  z-index: 4;
+  display: grid;
+  grid-template-columns: 220px 1fr;
+  grid-template-rows: 29px 1fr;
+  gap: 12px;
+  padding: 10px;
+}
+.directory .windows {
+  grid-column: span 2;
+}
+.playersList {
+  overflow: auto;
+}
+.playersList button {
+  display: block;
+  margin: 8px 0;
+}
+.classic .clock .toReport,
+.classic:has(.matchReport[data-phase="live"]) .fromReport {
+  display: none;
+}
+.classic:has(.matchReport[data-phase="live"]) .clock .toReport {
+  display: inline-block;
+}
+.classic .head,
+.legacy h2 {
+  clip-path: polygon(
+    7px 0,
+    calc(100% - 7px) 0,
+    100% 7px,
+    100% calc(100% - 7px),
+    calc(100% - 7px) 100%,
+    7px 100%,
+    0 calc(100% - 7px),
+    0 7px
+  );
+}
+.classic .fixturelist > .spread {
+  min-height: 0;
+}
+.classic .fixturelist .fixture span {
+  text-overflow: ellipsis;
+}
+.classic .fixturelist .fixture b {
+  min-width: 50px;
+}
+.classic .fixturelist .fixture:hover b {
+  color: #f2ebbf;
+}
+.classic .clubFields .field button {
+  max-width: 335px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.classic .clock {
+  align-items: center;
+}
+.classic .clock button {
+  height: 20px;
+}
