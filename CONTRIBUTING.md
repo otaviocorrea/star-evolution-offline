@@ -11,7 +11,7 @@ Abra uma issue com a versão, sistema, navegador ou Tauri, passos para repetir, 
 1. Crie um fork no GitHub, clone e siga a [instalação](README.md#desenvolvimento). Crie uma branch para uma mudança específica.
 2. Inclua um teste que reproduza o problema. Preserve a leitura de carreiras existentes. Teste com armazenamento vazio e com uma carreira em andamento.
 3. Rode os comandos abaixo. Se alterar a simulação, compare as mesmas sementes antes e depois e explique os efeitos em gols, pontos, posse e substituições.
-4. Para mudanças visuais, confira o tema vetorial sem recursos privados, navegação por teclado e a janela mínima de 800 × 640. Para alterações nativas, valide o build no sistema afetado.
+4. Para mudanças visuais, confira o tema vetorial sem recursos privados, navegação por teclado e a janela mínima de 800 × 600. Para alterações nativas, valide o build no sistema afetado.
 5. Faça commits descritivos e abra um pull request para main com motivação, alterações, testes, limitações e imagens próprias quando úteis. Indique qualquer dependência nova e sua licença.
 
 ~~~sh
