@@ -1,3 +1,4 @@
+import * as BR from "./brasil";
 import { spot, preset } from "./positions";
 function tacticalEffect(plan: MatchPlan | undefined, sector: number) {
   if (!plan?.positions) return 0;
@@ -110,6 +111,10 @@ export type Player = {
   played: number[];
 };
 export type Club = {
+  uf?: string;
+  division?: number;
+  group?: number;
+  level?: number;
   name: string;
   players: Player[];
   pts: number;
@@ -120,6 +125,7 @@ export type Club = {
   l: number;
 };
 type Listing = {
+  origin?: number;
   p: Player;
   start?: number;
   price: number;
@@ -139,6 +145,9 @@ export type MatchPlan = {
   instructions?: number[];
 };
 export type Fixture = {
+  division?: number;
+  tournament?: string;
+  round?: number;
   plan?: MatchPlan;
   a: number;
   b: number;
@@ -194,6 +203,7 @@ export type Crest = {
   image?: string;
 };
 export type Game = {
+  brazil?: BR.Brazil;
   pendingReport?: number;
   lastSeasonMatch?: Match;
   crest?: Crest;
@@ -276,7 +286,7 @@ export const roles = (form: string) =>
     ...form.split("-").flatMap((v, i) => Array(Number(v)).fill(i + 1)),
   ] as number[];
 export const eligible = (p: Player) => !p.injury && !p.ban;
-function player(
+export function player(
   g: Game,
   role: number,
   base: number,
@@ -332,14 +342,24 @@ export function best(g: Game) {
 export function formation(g: Game) {
   return lineup(team(g), g.form, g.selected);
 }
-export function standings(g: Game) {
-  return [...g.clubs].sort(
-    (a, b) =>
-      b.pts - a.pts ||
-      b.gf - b.ga - (a.gf - a.ga) ||
-      b.gf - a.gf ||
-      a.name.localeCompare(b.name),
-  );
+export function standings(
+  g: Game,
+  division = team(g).division,
+  group = team(g).group,
+) {
+  return g.clubs
+    .filter(
+      (c) =>
+        c.division === division &&
+        (division !== 4 || group === -1 || c.group === group),
+    )
+    .sort(
+      (a, b) =>
+        b.pts - a.pts ||
+        b.gf - b.ga - (a.gf - a.ga) ||
+        b.gf - a.gf ||
+        a.name.localeCompare(b.name),
+    );
 }
 export const week = (g: Game) => Math.floor((g.day - 1) / 7) + 1;
 export const date = (day: number) =>
@@ -352,7 +372,7 @@ function mail(g: Game, s: string) {
   g.mail.unshift(date(g.day) + " · " + s);
   g.mail.length = Math.min(60, g.mail.length);
 }
-function pay(g: Game, amount: number, title: string) {
+export function pay(g: Game, amount: number, title: string) {
   g.cash += round(amount);
   g.ledger.unshift({ amount: round(amount), title, day: g.day });
   g.ledger.length = Math.min(g.ledger.length, 500);
@@ -387,9 +407,16 @@ function scheduleCup(g: Game, day: number) {
 }
 function refill(g: Game) {
   while (g.offers.filter((o) => !o.seller).length < 6) {
-    const p = player(g, int(g, 4), 39 + int(g, 24));
+    const origin = g.brazil ? 1 + int(g, g.clubs.length - 1) : undefined;
+    const club = origin ? g.clubs[origin] : undefined;
+    const index = club ? int(g, club.players.length) : 0;
+    const p = club
+      ? club.players[index]
+      : player(g, int(g, 4), 39 + int(g, 24));
+    if (club) club.players[index] = BR.prospect(g, club, index);
     g.offers.push({
       p,
+      origin,
       price: round(value(p) * (0.42 + rand(g) * 0.55)),
       leader: "",
       end: g.day + 2 + int(g, 5),
@@ -397,7 +424,11 @@ function refill(g: Game) {
     });
   }
 }
-export function newGame(name = "Clube local", seed = Date.now() >>> 0): Game {
+export function newGame(
+  name = "Clube local",
+  seed = Date.now() >>> 0,
+  uf?: string,
+): Game {
   const g: Game = {
     version: 1,
     seed,
@@ -463,7 +494,8 @@ export function newGame(name = "Clube local", seed = Date.now() >>> 0): Game {
   g.captain = g.selected[6];
   g.free = g.selected[8];
   g.pen = g.selected[9];
-  league(g);
+  if (uf) BR.populate(g, uf);
+  else league(g);
   refill(g);
   mail(
     g,
@@ -513,9 +545,28 @@ function market(g: Game) {
         minimum(o),
         round(value(o.p) * (0.45 + rand(g) * 0.32)),
       );
-      o.leader = pick(g, g.clubs.slice(1)).name;
+      o.leader = pick(
+        g,
+        g.clubs.slice(1).filter((_, i) => i + 1 !== o.origin),
+      ).name;
     }
     if (o.end !== g.day) continue;
+    if (g.brazil && o.leader !== "Você") {
+      const buyer = o.leader
+        ? g.clubs.slice(1).find((c) => c.name === o.leader)
+        : o.origin
+          ? g.clubs[o.origin]
+          : undefined;
+      if (buyer) {
+        if (buyer.players.length < 23) buyer.players.push(o.p);
+        else {
+          const weakest = buyer.players.reduce((a, p) =>
+            overall(p) < overall(a) ? p : a,
+          );
+          buyer.players[buyer.players.indexOf(weakest)] = o.p;
+        }
+      }
+    }
     if (o.seller && o.leader) {
       pay(g, o.price, "Venda · " + o.p.name);
       mail(g, o.p.name + " vendido por " + money(o.price));
@@ -565,7 +616,13 @@ export function scout(g: Game, i: number) {
 export function friendly(g: Game) {
   const day = (week(g) - 1) * 7 + 3;
   if (g.day >= day || g.fixtures.some((f) => f.day === day)) return false;
-  g.fixtures.push({ a: 0, b: 1 + int(g, 7), friendly: true, cup: false, day });
+  g.fixtures.push({
+    a: 0,
+    b: 1 + int(g, g.clubs.length - 1),
+    friendly: true,
+    cup: false,
+    day,
+  });
   return true;
 }
 export function powers(
@@ -602,16 +659,37 @@ export function powers(
 }
 export const mine = (f: Fixture) => f.a === 0 || f.b === 0;
 export const competition = (f: Fixture) =>
-  f.cup ? "Copa das Estrelas" : f.friendly ? "Amistoso" : "Liga Nacional";
+  f.tournament ??
+  (f.cup
+    ? "Copa das Estrelas"
+    : f.friendly
+      ? "Amistoso"
+      : (BR.divisions[f.division ?? -1] ?? "Liga Nacional"));
 export const upcoming = (g: Game) =>
   g.fixtures.filter(mine).sort((a, b) => a.day - b.day);
 function match(g: Game, f: Fixture): Match {
   const ids = [f.a, f.b],
-    clubs = ids.map((i) => g.clubs[i]);
-  const plan = f.plan ?? g;
-  const fs = ids.map((i) => (i ? pick(g, forms) : plan.form));
-  const sides = clubs.map((c, i) =>
-    ids[i] ? lineup(c, fs[i]) : lineup(c, plan.form, plan.selected),
+    junior = f.tournament === "Copa de Juniores",
+    clubs = ids.map((i) => (junior ? BR.juniors(g, i) : g.clubs[i]));
+  const plan = junior
+    ? {
+        ...g,
+        positions: undefined,
+        instructions: undefined,
+        bench: undefined,
+        style: 1,
+      }
+    : (f.plan ?? g);
+  const auto = clubs.map((c, i) =>
+    g.brazil && (ids[i] || junior) ? BR.optimize(c) : undefined,
+  );
+  const fs = ids.map(
+    (i, j) => auto[j]?.form ?? (i ? pick(g, forms) : plan.form),
+  );
+  const sides = clubs.map(
+    (c, i) =>
+      auto[i]?.side ??
+      (ids[i] ? lineup(c, fs[i]) : lineup(c, plan.form, plan.selected)),
   );
   const power = sides.map((s, i) =>
     powers(
@@ -945,7 +1023,8 @@ function train(g: Game) {
                   : 1),
           );
       if (home) p.energy = clamp(p.energy - g.intensity * 3);
-      p.last = p.s.map((v, i) => v - before[i]);
+      if (home || !g.brazil) p.last = p.s.map((v, i) => v - before[i]);
+      else p.s = p.s.map((x) => round(x * 100) / 100);
       p.played = [];
     }
   for (const j of g.academy)
@@ -1026,20 +1105,33 @@ function finances(g: Game) {
 }
 export function advance(g: Game) {
   g.day++;
-  if ((g.day - 1) % 98 === 0) {
+  if ((g.day - 1) % (g.brazil ? 364 : 98) === 0) {
     const rank = standings(g),
       place = rank.indexOf(team(g)) + 1;
     g.history.unshift(
       "Temporada " +
         g.season +
-        " · Liga: " +
+        " · " +
+        (BR.divisions[team(g).division ?? -1] ?? "Liga") +
+        ": " +
         rank[0].name +
         " · Seu clube: " +
         place +
         "º · Copa: " +
-        g.clubs[g.cup[0]].name,
+        g.clubs[g.cup[0]].name +
+        (g.brazil
+          ? g.brazil.cups
+              .filter(
+                (c) =>
+                  c.name === "Estadual " + team(g).uf ||
+                  c.name === "Copa de Juniores",
+              )
+              .map((c) => " · " + c.name + ": " + g.clubs[c.ids[0]].name)
+              .join("")
+          : ""),
     );
-    pay(g, (9 - place) * 15000, "Premiação da liga");
+    if (g.brazil) BR.promote(g);
+    pay(g, (rank.length + 1 - place) * 15000, "Premiação da liga");
     g.season++;
     const previous = g.results.find(mine);
     if (previous) g.lastSeasonMatch = previous;
@@ -1062,7 +1154,8 @@ export function advance(g: Game) {
           c.players[i] = player(g, int(g, 4), 41, 18);
         }
     }
-    league(g);
+    if (g.brazil) BR.schedule(g);
+    else league(g);
     mail(g, "Nova temporada! " + g.history[0]);
   }
   for (const c of g.clubs)
@@ -1095,6 +1188,16 @@ export function advance(g: Game) {
     .filter((f) => f.day === g.day)
     .map((f) => match(g, f));
   g.fixtures = g.fixtures.filter((f) => f.day !== g.day);
+  if (g.brazil) {
+    BR.progress(g, today);
+    const national = (f: Fixture) =>
+      !f.cup &&
+      !f.friendly &&
+      ((f.division ?? 4) < 4 || g.clubs[f.a].group === team(g).group);
+    if (today.some(national)) g.results = g.results.filter(mine);
+    g.results.unshift(...today.filter((m) => mine(m) || national(m)));
+    return today.find(mine);
+  }
   g.results.unshift(...today);
   const cup = today.filter((m) => m.cup);
   if (cup.length) {
