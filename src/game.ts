@@ -465,16 +465,20 @@ export function newGame(
     cup: [],
     starters: [],
   };
-  g.clubs = [
-    name,
-    "União do Vale",
-    "Ferroviário Azul",
-    "Porto Norte",
-    "Atlético Serrano",
-    "Vila Nova Sul",
-    "Real da Lagoa",
-    "Aurora FC",
-  ].map((name, i) => ({
+  g.clubs = (
+    uf
+      ? [name]
+      : [
+          name,
+          "União do Vale",
+          "Ferroviário Azul",
+          "Porto Norte",
+          "Atlético Serrano",
+          "Vila Nova Sul",
+          "Real da Lagoa",
+          "Aurora FC",
+        ]
+  ).map((name, i) => ({
     name,
     players: Array.from({ length: 20 }, (_, j) =>
       player(
@@ -657,7 +661,7 @@ export function powers(
     ),
   );
 }
-export const mine = (f: Fixture) => f.a === 0 || f.b === 0;
+export const mine = (f: Pick<Fixture, "a" | "b">) => f.a === 0 || f.b === 0;
 export const competition = (f: Fixture) =>
   f.tournament ??
   (f.cup
@@ -1130,7 +1134,17 @@ export function advance(g: Game) {
               .join("")
           : ""),
     );
-    if (g.brazil) BR.promote(g);
+    if (g.brazil) {
+      const from = team(g).division!;
+      BR.promote(g);
+      const to = team(g).division!;
+      if (from !== to)
+        mail(
+          g,
+          (from > to ? "Acesso à " : "Rebaixamento para ") + BR.divisions[to],
+        );
+      for (const j of g.academy) j.p.age++;
+    }
     pay(g, (rank.length + 1 - place) * 15000, "Premiação da liga");
     g.season++;
     const previous = g.results.find(mine);
@@ -1194,7 +1208,10 @@ export function advance(g: Game) {
       !f.cup &&
       !f.friendly &&
       ((f.division ?? 4) < 4 || g.clubs[f.a].group === team(g).group);
-    if (today.some(national)) g.results = g.results.filter(mine);
+    if (today.some(national)) {
+      const rounds = new Set(today.filter(national).map((m) => m.division));
+      g.results = g.results.filter((m) => mine(m) || !rounds.has(m.division));
+    }
     g.results.unshift(...today.filter((m) => mine(m) || national(m)));
     return today.find(mine);
   }
