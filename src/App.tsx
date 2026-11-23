@@ -1,4 +1,5 @@
-import {Setup} from "./Setup"
+import { optimize, juniors } from "./brasil";
+import { Setup } from "./Setup";
 import React, { useState } from "react";
 
 import * as E from "./game";
@@ -132,13 +133,42 @@ function Squad({ g, edit }: { g: Game; edit: Edit }) {
     </div>
   );
 }
-export function App({initial}:{initial:Game|null}){
- const [starting,set]=useState(initial)
- if(!starting)return <Setup start={async g=>{await save(g);set(g)}}/>
- return <Career initial={starting}/>
+export function App({ initial }: { initial: Game | null }) {
+  const [starting, set] = useState(initial);
+  if (!starting)
+    return (
+      <Setup
+        start={async (g) => {
+          await save(g);
+          set(g);
+        }}
+      />
+    );
+  return <Career initial={starting} />;
 }
-function Career({initial}:{initial:Game}){
- const [setup,create]=useState(false)
+function Base({ g }: { g: Game }) {
+  const { side, form } = optimize(juniors(g, 0));
+  const game = E.upcoming(g).find((f) => f.tournament === "Copa de Juniores");
+  return (
+    <details>
+      <summary>Copa de Juniores · {form}</summary>
+      <p>
+        Escalação automática até 20 anos. A base local completa o elenco.{" "}
+        {game ? "Próximo jogo em " + date(game.day) + "." : ""}
+      </p>
+      {side.map((p, i) => (
+        <div key={p.id} className="row line">
+          <span>
+            {E.lanes[E.roles(form)[i]]} · {p.name}
+          </span>
+          <b>{p.age} anos</b>
+        </div>
+      ))}
+    </details>
+  );
+}
+function Career({ initial }: { initial: Game }) {
+  const [setup, create] = useState(false);
   const [g, set] = useState(initial),
     [page, nav] = useState(0),
     [match, watch] = useState<{ m: Match; live: boolean } | null>(() => {
@@ -148,7 +178,6 @@ function Career({initial}:{initial:Game}){
       return m ? { m, live: false } : null;
     }),
     [status, note] = useState("Carreira local"),
-
     [confirm, ask] = useState(""),
     [search, filter] = useState(""),
     [age, limit] = useState(35),
@@ -171,7 +200,7 @@ function Career({initial}:{initial:Game}){
   };
   function forward(skip: boolean) {
     const d = structuredClone(g);
-    for (let i = 0; i < (skip ? 98 : 1); i++) {
+    for (let i = 0; i < (skip ? (g.brazil ? 364 : 98) : 1); i++) {
       const m = E.advance(d);
       if (m) {
         d.pendingReport = m.day;
@@ -189,11 +218,13 @@ function Career({initial}:{initial:Game}){
       note("Erro ao salvar cópia");
     }
   };
-  async function restore(slot="manual") {
+  async function restore(slot = "manual") {
     try {
       const old = await load(slot);
       if (old) {
-        if(slot==="previous")await save(g,"previous");watch(null);commit(old);
+        if (slot === "previous") await save(g, "previous");
+        watch(null);
+        commit(old);
         nav(0);
       } else note("Sem cópia manual");
     } catch {
@@ -213,12 +244,23 @@ function Career({initial}:{initial:Game}){
       on={(i) => edit((d) => (d[key] = i - offset))}
     />
   );
-  if(setup)return <Setup cancel={()=>create(false)} start={async next=>{
-   await save(g,"previous")
-   await save(next)
-   watch(null);set(next);nav(0);ask("");note("Clube criado");create(false)
-  }}/>
-  const calendar = g.fixtures.slice().sort((a, b) => a.day - b.day);
+  if (setup)
+    return (
+      <Setup
+        cancel={() => create(false)}
+        start={async (next) => {
+          await save(g, "previous");
+          await save(next);
+          watch(null);
+          set(next);
+          nav(0);
+          ask("");
+          note("Clube criado");
+          create(false);
+        }}
+      />
+    );
+
   const last = g.results.find(mine);
   return (
     <>
@@ -282,6 +324,7 @@ function Career({initial}:{initial:Game}){
                   ))}
                 </section>
                 <section>
+                  {g.brazil && <Base g={g} />}
                   <h2>Em formação</h2>
                   {!g.academy.length && <p>Ainda não há juniores no clube.</p>}
                   {g.academy.map((j, i) => (
@@ -332,15 +375,23 @@ function Career({initial}:{initial:Game}){
                     </button>
                   </div>
                   <h3>Gerenciar carreiras</h3>
- <p>O cadastro começa em branco. O novo clube substitui a carreira ativa só depois da confirmação. A cópia manual é independente.</p>
- <button onClick={()=>create(true)}>Nova carreira</button>　
- <button onClick={()=>ask("trocar pela carreira anterior")}>Carreira anterior</button>
+                  <p>
+                    O cadastro começa em branco. O novo clube substitui a
+                    carreira ativa só depois da confirmação. A cópia manual é
+                    independente.
+                  </p>
+                  <button onClick={() => create(true)}>Nova carreira</button>　
+                  <button onClick={() => ask("trocar pela carreira anterior")}>
+                    Carreira anterior
+                  </button>
                   {confirm && (
                     <div>
                       <p>Deseja {confirm} e substituir a carreira atual?</p>
                       <button
                         onClick={() => {
-                          void restore(confirm==="restaurar"?"manual":"previous")
+                          void restore(
+                            confirm === "restaurar" ? "manual" : "previous",
+                          );
                           ask("");
                         }}
                       >
