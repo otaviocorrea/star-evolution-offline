@@ -847,3 +847,9 @@ body,
 .classic .clock button {
   height: 20px;
 }
+.brNav{display:flex;align-items:center;gap:8px;padding:5px 0;justify-content:space-between}
+.classic .brNav select,.classic .brCup{background:#12251c;border:1px solid #435940;color:#cce2bd;padding:5px}
+.classic .brCup{display:block;width:100%;margin:6px 0;text-align:left}
+.brGame small{color:#a3b69f;font:10px Verdana}
+.classic .brGame .fixture:disabled{opacity:1;color:#ccc;cursor:default}
+.classic .brGame .fixture.me,.classic .brNav button{color:#b5ed76}

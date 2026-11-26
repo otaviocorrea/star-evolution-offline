@@ -1,3 +1,4 @@
+import { divisions, states, accessLeaders } from "./brasil";
 import { MatchReport } from "./MatchReport";
 import { Lineup } from "./Lineup";
 import { original } from "./sprites";
@@ -212,7 +213,16 @@ function Roster({
   const page = Math.max(0, Math.min(index, Math.ceil(list.length / per) - 1));
   const detail = p && (
     <>
-      <Bio p={p} club={market ? "Em leilão" : team(g).name} />
+      <Bio
+        p={p}
+        club={
+          market
+            ? o?.origin
+              ? g.clubs[o.origin].name
+              : "Em leilão"
+            : team(g).name
+        }
+      />
       {o && (
         <>
           <Field n="Preço inicial">{money(o.start ?? o.price)}</Field>
@@ -677,9 +687,14 @@ function Schedule({
                             {f.friendly
                               ? ""
                               : f.cup
-                                ? "Copa"
+                                ? f.tournament === "Copa de Juniores"
+                                  ? "Sub-20 · Auto"
+                                  : f.round
+                                    ? "Fase " + f.round
+                                    : "Copa"
                                 : "Rodada " +
-                                  (((Math.ceil(f.day / 7) - 1) % 14) + 1) +
+                                  (f.round ??
+                                    ((Math.ceil(f.day / 7) - 1) % 14) + 1) +
                                   " "}
                           </span>
                         </>
@@ -691,7 +706,9 @@ function Schedule({
                       title={
                         f
                           ? k
-                            ? "Escalar equipe"
+                            ? f.tournament === "Copa de Juniores"
+                              ? "Ver juniores · escalação automática"
+                              : "Escalar equipe"
                             : "Abrir relatório da partida"
                           : undefined
                       }
@@ -727,6 +744,9 @@ function Schedule({
             )}
             {k === 1 && (
               <center>
+                {g.brazil && (
+                  <button onClick={() => go(16)}>Copas e estaduais · </button>
+                )}
                 <button onClick={() => go(2)}>Escalar</button>　
                 <button
                   disabled={
@@ -745,6 +765,126 @@ function Schedule({
     </>
   );
 }
+function Cups({
+  g,
+  watch,
+  go,
+}: {
+  g: Game;
+  watch: Props["watch"];
+  go: Props["go"];
+}) {
+  const b = g.brazil!;
+  const [name, pick] = useState("Estadual " + team(g).uf);
+  const cup = b.cups.find((c) => c.name === name)!;
+  const [page, set] = useState(0);
+  const games = [
+    ...b.scores.filter((m) => m.tournament === name),
+    ...g.fixtures.filter((m) => m.tournament === name),
+  ];
+  games.sort((a, b) => Number(E.mine(b)) - Number(E.mine(a)) || b.day - a.day);
+  const n = Math.min(page, Math.max(0, Math.ceil(games.length / 10) - 1));
+  return (
+    <>
+      <Panel title="Copas e estaduais">
+        <div className="brNav">
+          <select
+            aria-label="Competição"
+            value={name}
+            onChange={(e) => {
+              pick(e.target.value);
+              set(0);
+            }}
+          >
+            {b.cups
+              .slice()
+              .reverse()
+              .map((c) => (
+                <option key={c.name}>{c.name}</option>
+              ))}
+          </select>
+          <button onClick={() => go(9)}>Ver ligas</button>
+        </div>
+        <h3>
+          {cup.ids.length === 1
+            ? "Campeão · " + g.clubs[cup.ids[0]].name
+            : cup.ids.length + " clubes · " + date(cup.day)}
+        </h3>
+        {games.slice(n * 10, n * 10 + 10).map((m) => {
+          const full = g.results.find(
+            (x) => x.day === m.day && x.a === m.a && x.b === m.b,
+          );
+          return (
+            <div className="brGame" key={m.day + "-" + m.a}>
+              <small>
+                {date(m.day)} · Fase {m.round}{" "}
+                {"pens" in m && m.pens
+                  ? " · Pênaltis " + m.pens.join(" × ")
+                  : ""}
+              </small>
+              <button
+                className={"fixture " + (E.mine(m) ? "me" : "")}
+                disabled={!full && !E.mine(m)}
+                onClick={() => (full ? watch(full) : go(1))}
+              >
+                <span>{g.clubs[m.a].name}</span>
+                <b>{"score" in m ? m.score.join(" - ") : "×"}</b>
+                <span>{g.clubs[m.b].name}</span>
+              </button>
+            </div>
+          );
+        })}
+        <Pager n={n} set={set} count={Math.ceil(games.length / 10)} />
+      </Panel>
+      <Panel right title="Temporada · Brasil">
+        <h3>
+          {states[team(g).uf!]} · {divisions[team(g).division!]}
+        </h3>
+        {b.cups
+          .filter(
+            (c) =>
+              !c.name.startsWith("Estadual") ||
+              c.name.endsWith(" " + team(g).uf),
+          )
+          .map((c) => (
+            <button
+              key={c.name}
+              className="brCup"
+              onClick={() => {
+                pick(c.name);
+                set(0);
+              }}
+            >
+              {c.name} ·{" "}
+              {c.ids.length === 1
+                ? g.clubs[c.ids[0]].name
+                : c.ids.includes(0)
+                  ? "Em disputa"
+                  : "Eliminado"}
+            </button>
+          ))}
+        <p>Semanas 1–6 · Estaduais aos domingos</p>
+        <p>Semanas 7–44 · Brasileiro aos domingos</p>
+        <p>
+          Quartas a cada três semanas · Copa do Brasil a partir da semana 7 e
+          juniores a partir da 8.
+        </p>
+        <p>
+          As primeiras fases têm folgas por sorteio. Seu jogo aparece no topo
+          quando o confronto é definido.
+        </p>
+        <p>
+          Na base, a comissão escala automaticamente os atletas até 20 anos e
+          completa as vagas com jovens locais.
+        </p>
+        <h3>Histórico</h3>
+        {g.history.map((h) => (
+          <p key={h}>{h}</p>
+        ))}
+      </Panel>
+    </>
+  );
+}
 function League({
   g,
   go,
@@ -756,16 +896,62 @@ function League({
 }) {
   const [selected, inspect] = useState<E.Club>(),
     [athlete, details] = useState<Player>();
-  const results = g.results.filter((m) => !m.cup && !m.friendly),
-    future = g.fixtures
-      .filter((m) => !m.cup && !m.friendly)
-      .sort((a, b) => a.day - b.day);
-  const best = g.clubs
+  const [division, choose] = useState(team(g).division ?? 0),
+    [group, groupBy] = useState(team(g).group ?? 0);
+  const leaders = division === 4 && group === -1;
+  const table = leaders
+    ? accessLeaders(g)
+    : g.brazil
+      ? standings(g, division, group)
+      : standings(g);
+  const relevant = (m: Fixture) =>
+    !leaders && !m.cup && !m.friendly && table.includes(g.clubs[m.a]);
+  const results = g.results.filter(relevant),
+    future = g.fixtures.filter(relevant).sort((a, b) => a.day - b.day);
+  const best = table
     .flatMap((c) => c.players.map((p) => ({ p, c })))
     .sort((a, b) => b.p.goals - a.p.goals);
   return (
     <>
-      <Panel title="Classificação - Série C.4" h={370} frame>
+      <Panel
+        title={
+          g.brazil
+            ? "Classificação · " + divisions[division]
+            : "Classificação - Série C.4"
+        }
+        h={370}
+        frame
+      >
+        {g.brazil && (
+          <div className="brNav">
+            <select
+              aria-label="Divisão"
+              value={division}
+              onChange={(e) => choose(+e.target.value)}
+            >
+              {divisions.map((d, i) => (
+                <option key={d} value={i}>
+                  {d}
+                </option>
+              ))}
+            </select>
+            {division === 4 && (
+              <select
+                aria-label="Grupo"
+                value={group}
+                onChange={(e) => groupBy(+e.target.value)}
+              >
+                <option value={-1}>Líderes · 4 sobem</option>
+                {Array.from({ length: 127 }, (_, i) => (
+                  <option key={i} value={i}>
+                    Grupo {i + 1}
+                  </option>
+                ))}
+              </select>
+            )}
+            <button onClick={() => go(16)}>Copas e estaduais</button>
+          </div>
+        )}
         <table>
           <thead>
             <tr>
@@ -775,7 +961,7 @@ function League({
             </tr>
           </thead>
           <tbody>
-            {standings(g).map((c, i) => (
+            {table.map((c, i) => (
               <tr key={i} className={c === team(g) ? "me" : ""}>
                 <td>
                   <button
@@ -865,12 +1051,15 @@ function League({
               {p.c}
             </div>
           ))}
-        <button onClick={() => go(16)}>Copa das Estrelas</button>
+        <button onClick={() => go(16)}>
+          {g.brazil ? "Copas e estaduais" : "Copa das Estrelas"}
+        </button>
       </Panel>
       {selected && athlete && (
         <div className="directory">
           <div className="windows">
-            {selected.name}
+            {selected.name}{" "}
+            {selected.level && " · Nível " + selected.level + "/5"}
             <button onClick={() => inspect(undefined)}>×</button>
           </div>
           <div className="playersList">
@@ -1043,7 +1232,9 @@ function Club({
       <Panel title={c.name} menu={() => go(21)} h={311}>
         <div className="clubFields">
           <Field n="Divisão">
-            <button onClick={() => go(9)}>Série C.4</button>
+            <button onClick={() => go(9)}>
+              {divisions[c.division ?? -1] ?? "Série C.4"}
+            </button>
           </Field>
           <Field n="Colocação">
             <button onClick={() => go(9)}>
@@ -1051,7 +1242,15 @@ function Club({
             </button>
           </Field>
           <Field n="País">{flag} Brasil</Field>
-          <Field n="Região">{g.region||"Brasil"}</Field>
+          <Field n="Região">
+            {g.brazil ? (
+              <button title="Estaduais e copas" onClick={() => go(16)}>
+                {g.region} · {c.uf}
+              </button>
+            ) : (
+              g.region || "Brasil"
+            )}
+          </Field>
           <Field n="Estádio">
             <button onClick={() => go(15)}>
               {g.stadium || "Monumental de " + c.name}
@@ -1201,6 +1400,10 @@ export function Classic({
   });
   const c = team(g),
     next = E.upcoming(g)[0];
+  const senior = E.upcoming(g).filter(
+    (f) => f.tournament !== "Copa de Juniores",
+  );
+  const professional = senior.find((f) => f.day === matchDay) ?? senior[0];
   const lastPlayed = g.results.find(E.mine) ?? g.lastSeasonMatch;
   const transfers = g.ledger.filter((t) => /^(Venda|Compra) ·/.test(t.title));
   const clubNav = [0, 1, 3, 5, 4, 7, 8, 11];
@@ -1313,6 +1516,10 @@ export function Classic({
             {page === 1 && (
               <Schedule
                 selectMatch={(f) => {
+                  if (f.tournament === "Copa de Juniores") {
+                    nav(5);
+                    return;
+                  }
                   nav(2);
                   setMatchDay(f.day);
                 }}
@@ -1332,13 +1539,9 @@ export function Classic({
             )}
             {page === 2 && (
               <Lineup
-                key={
-                  g.season +
-                  "-" +
-                  (E.upcoming(g).find((f) => f.day === matchDay) ?? next)?.day
-                }
+                key={g.season + "-" + professional?.day}
                 g={g}
-                fixture={E.upcoming(g).find((f) => f.day === matchDay) ?? next}
+                fixture={professional}
                 edit={edit}
               />
             )}
@@ -1495,7 +1698,8 @@ export function Classic({
                 </center>
               </div>
             )}
-            {page === 16 && (
+            {page === 16 && g.brazil && <Cups g={g} go={nav} watch={watch} />}
+            {page === 16 && !g.brazil && (
               <>
                 <Panel title="Copa das Estrelas">
                   <h3>
@@ -1609,9 +1813,10 @@ export function Classic({
       </div>
       <div className="bottom">
         <div className="offline">
-          Temporada {g.season} · v0.3
+          Temporada {g.season} · v0.4
           <br />
-          {date(g.day)} · Semana {E.week(g)}
+          {date(g.day)} · Semana{" "}
+          {g.brazil ? ((E.week(g) - 1) % 52) + 1 : E.week(g)}
         </div>
         {icon("BtnSCase", "Agenciamento", () => nav(19))}
         <button title="Estatísticas" onClick={() => nav(13)}>
@@ -1636,10 +1841,16 @@ export function Classic({
 }
 export function Agency({ g, edit }: { g: Game; edit: Edit }) {
   const deals = g.agents || [];
+  const [query, search] = useState("");
   const prospects = g.clubs
     .slice(1)
     .flatMap((c) => c.players)
-    .filter((p) => !deals.some((a) => a.id === p.id));
+    .filter(
+      (p) =>
+        !deals.some((a) => a.id === p.id) &&
+        p.name.toLowerCase().includes(query.toLowerCase()),
+    )
+    .slice(0, 150);
   const [id, pick] = useState(0);
   const p = prospects.find((x) => x.id === id) || prospects[0];
   return (
@@ -1685,6 +1896,13 @@ export function Agency({ g, edit }: { g: Game; edit: Edit }) {
         Receba 5% das transferências dos atletas agenciados. As transferências
         entre rivais são simuladas a cada semana.
       </p>
+      {g.brazil && (
+        <input
+          placeholder="Pesquisar atleta"
+          value={query}
+          onChange={(e) => search(e.target.value)}
+        />
+      )}
       {p && (
         <>
           <select value={p.id} onChange={(e) => pick(+e.target.value)}>
