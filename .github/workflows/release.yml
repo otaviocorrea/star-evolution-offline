@@ -1,0 +1,74 @@
+name: Executáveis
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Tag do release (já existente)
+        default: v0.4.0
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-22.04
+            bundles: appimage
+            glob: 'src-tauri/target/release/bundle/appimage/*.AppImage'
+          - os: macos-latest
+            bundles: dmg
+            glob: 'src-tauri/target/release/bundle/dmg/*.dmg'
+          - os: windows-latest
+            bundles: nsis
+            glob: 'src-tauri/target/release/bundle/nsis/*.exe'
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Restaura os arquivos locais de terceiros
+        shell: bash
+        env:
+          ASSETS_KEY: ${{ secrets.ASSETS_KEY }}
+        run: |
+          openssl enc -d -aes-256-cbc -pbkdf2 -pass env:ASSETS_KEY -in ci/assets.tar.gz.enc | tar xzf -
+
+      - name: Dependências do Linux
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf libssl-dev
+
+      - uses: jdx/mise-action@v2
+
+      - run: mise exec -- npm ci
+
+      - name: Compila
+        run: mise exec -- npx tauri build --bundles ${{ matrix.bundles }}
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.os }}
+          path: ${{ matrix.glob }}
+          if-no-files-found: error
+
+  publish:
+    needs: build
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist-bin
+          merge-multiple: true
+      - name: Publica no release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          ls -la dist-bin
+          gh release view "${{ inputs.tag }}" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1 \
+            || gh release create "${{ inputs.tag }}" --repo "$GITHUB_REPOSITORY" --title "${{ inputs.tag }}" --notes "Executáveis para Linux (AppImage), macOS (DMG) e Windows (instalador .exe). Sem assinatura digital."
+          gh release upload "${{ inputs.tag }}" dist-bin/* --repo "$GITHUB_REPOSITORY" --clobber
