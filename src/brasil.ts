@@ -258,18 +258,19 @@ export function progress(g: Game, today: Match[]) {
     }
   }
 }
+export function accessLeaders(g: Game) {
+  const groups = new Set<number>();
+  return standings(g, 4, -1).filter((c) => {
+    if (groups.has(c.group!)) return false;
+    groups.add(c.group!);
+    return true;
+  });
+}
 export function promote(g: Game) {
   const tables = divisions.map((_, i) => standings(g, i, -1));
+  const promoted = accessLeaders(g).slice(0, 4);
   for (let d = 0; d < 4; d++) {
-    const up =
-      d === 3
-        ? tables[4]
-            .filter(
-              (c, i, all) =>
-                all.findIndex((other) => other.group === c.group) === i,
-            )
-            .slice(0, 4)
-        : tables[d + 1].slice(0, 4);
+    const up = d === 3 ? promoted : tables[d + 1].slice(0, 4);
     for (const c of up) c.division = d;
     for (const c of tables[d].slice(-4)) c.division = d + 1;
   }
@@ -308,20 +309,18 @@ export function optimize(c: Club) {
   let best = -Infinity,
     form = forms[0],
     side: Player[] = [];
+  const used = new Uint8Array(pool.length);
   for (const pattern of patterns) {
-    let score = 0,
-      mask = 0;
+    let score = 0;
+    used.fill(0);
     const selected: Player[] = [];
     for (const role of pattern.slots) {
       let top = -1;
       for (let i = 0; i < pool.length; i++)
-        if (
-          !(mask & (1 << i)) &&
-          (top < 0 || values[i][role] > values[top][role])
-        )
+        if (!used[i] && (top < 0 || values[i][role] > values[top][role]))
           top = i;
       if (top < 0) break;
-      mask |= 1 << top;
+      used[top] = 1;
       score += values[top][role];
       selected.push(pool[top]);
     }
