@@ -57,3 +57,21 @@ test("Base separada e titulares aptos após transferência", () => {
   advance(g);
   assert.ok(team(g).players.includes(o.p));
 });
+
+import { quality, roles, forms, lineup } from "../src/game";
+test("Otimização coletiva supera ou iguala cada formação gulosa e qualquer troca de dois titulares", () => {
+  const g = newGame("Clube", 104, "SC");
+  for (const c of g.clubs.slice(1, 60)) {
+    const { side, form } = optimize(c);
+    const score = (players: typeof side, f: string) =>
+      players.reduce((v, p, i) => v + quality(p, roles(f)[i]), 0);
+    const best = score(side, form);
+    for (const f of forms) assert.ok(best >= score(lineup(c, f), f));
+    for (let i = 0; i < 11; i++)
+      for (let j = i + 1; j < 11; j++) {
+        const pair = side.slice();
+        [pair[i], pair[j]] = [pair[j], pair[i]];
+        assert.ok(best >= score(pair, form));
+      }
+  }
+});

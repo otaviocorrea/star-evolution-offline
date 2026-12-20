@@ -309,25 +309,65 @@ export function optimize(c: Club) {
   let best = -Infinity,
     form = forms[0],
     side: Player[] = [];
-  const used = new Uint8Array(pool.length);
+
+  // Atribuição de custo mínimo (algoritmo húngaro retangular).
+  // Cada linha é uma vaga e cada coluna um atleta. A coluna 0 é auxiliar.
+  const n = Math.min(pool.length, 11),
+    m = pool.length;
+  const u = new Int32Array(n + 1),
+    v = new Int32Array(m + 1),
+    assignment = new Int32Array(m + 1);
+  const parent = new Int32Array(m + 1),
+    cost = new Int32Array(m + 1),
+    seen = new Uint8Array(m + 1);
   for (const pattern of patterns) {
-    let score = 0;
-    used.fill(0);
-    const selected: Player[] = [];
-    for (const role of pattern.slots) {
-      let top = -1;
-      for (let i = 0; i < pool.length; i++)
-        if (!used[i] && (top < 0 || values[i][role] > values[top][role]))
-          top = i;
-      if (top < 0) break;
-      used[top] = 1;
-      score += values[top][role];
-      selected.push(pool[top]);
+    u.fill(0);
+    v.fill(0);
+    assignment.fill(0);
+    for (let i = 1; i <= n; i++) {
+      assignment[0] = i;
+      let j = 0;
+      cost.fill(1000000);
+      seen.fill(0);
+      do {
+        seen[j] = 1;
+        const row = assignment[j],
+          role = pattern.slots[row - 1];
+        let delta = 1000000,
+          next = 0;
+        for (let k = 1; k <= m; k++) {
+          if (seen[k]) continue;
+          const candidate = 100 - values[k - 1][role] - u[row] - v[k];
+          if (candidate < cost[k]) {
+            cost[k] = candidate;
+            parent[k] = j;
+          }
+          if (cost[k] < delta) {
+            delta = cost[k];
+            next = k;
+          }
+        }
+        for (let k = 0; k <= m; k++) {
+          if (seen[k]) {
+            u[assignment[k]] += delta;
+            v[k] -= delta;
+          } else cost[k] -= delta;
+        }
+        j = next;
+      } while (assignment[j]);
+      while (j !== 0) {
+        const previous = parent[j];
+        assignment[j] = assignment[previous];
+        j = previous;
+      }
     }
+    const score = 100 * n + v[0];
     if (score > best) {
       best = score;
       form = pattern.form;
-      side = selected;
+      side = [];
+      for (let k = 1; k <= m; k++)
+        if (assignment[k]) side[assignment[k] - 1] = pool[k - 1];
     }
   }
   return { form, side };
