@@ -77,7 +77,7 @@ Na maquete 3D, arraste para girar e selecione um dos oito setores para examinar 
 
 ## Finanças, mercado e agenciamento
 
-Aos sábados, confira receitas, salários, instalações e comissão técnica. O saldo negativo gera juros de 5%. Bilheteria em casa, lojas, clube social e premiações ajudam a cobrir os custos. A Copa do Brasil paga R$ 100 mil ao campeão, o estadual R$ 50 mil e a Copa de Juniores R$ 30 mil. A premiação da liga depende da colocação.
+Salário e valor de mercado dependem da habilidade do atleta na sua melhor posição. A idade pesa só no valor (prêmio de juventude) e reduz o salário após os 31 anos. Aos sábados, confira receitas, salários, instalações e comissão técnica. O saldo negativo gera juros de 5% ao mês, cobrados semanalmente. A torcida cresce com marketing e resultados até um teto que depende da divisão: R$ 60 mil na Série A, 40 mil na B, 25 mil na C e 15 mil na D e na Liga de Acesso. Bilheteria em casa, lojas, clube social e premiações ajudam a cobrir os custos. A Copa do Brasil paga R$ 100 mil ao campeão, o estadual R$ 50 mil e a Copa de Juniores R$ 30 mil. A premiação da liga depende da colocação.
 
 No mercado, compare o salário e a condição do atleta antes do lance. O dinheiro de propostas em aberto fica reservado. Ao vender, estabeleça o lance inicial e acompanhe o leilão de quatro dias. A venda cobra 4% de taxa e deve preservar ao menos 12 jogadores no elenco. Sem comprador, o jogador volta ao clube. Agenciamento é uma operação separada, com custo de 2,5% e possível comissão de 5% sobre transferências simuladas.
 

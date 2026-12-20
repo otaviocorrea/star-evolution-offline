@@ -1,5 +1,12 @@
 # Histórico de versões
 
+## Não publicado
+
+- Economia revisada: salário e valor seguem a habilidade na melhor posição, e não a média geral nem a idade.
+- Juros do saldo negativo passam de 5% por semana para 5% ao mês.
+- Teto de torcida por divisão e receita menor por torcedor nas lojas e no clube social, para evitar bola de neve.
+- Tela Clubes com ofertas diretas e propostas recebidas.
+
 ## 0.4.1 · Avisos de versão e app assinado
 
 - Aviso dentro do jogo quando há release mais novo no GitHub.

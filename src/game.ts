@@ -276,9 +276,23 @@ const pick = <T>(g: Game, arr: T[]) => arr[int(g, arr.length)];
 export const mean = (a: number[]) =>
   a.reduce((s, v) => s + v, 0) / Math.max(1, a.length);
 export const overall = (p: Player) => round(mean(p.s));
+/** Qualidade do atleta na melhor posição, sem o efeito da energia do dia. */
+export const rating = (p: Player) =>
+  Math.max(...weights.map((w) => mean(w.map((i) => p.s[i]))));
+/** Valor de mercado: habilidade na posição, com prêmio de juventude. */
 export const value = (p: Player) =>
-  round(((overall(p) / 50) ** 4 * 60000 * (1 + (28 - p.age) / 30)) / 100) * 100;
-export const wage = (p: Player) => round(250 + value(p) * 0.009);
+  round(
+    ((rating(p) / 55.5) ** 4 * 60000 * Math.max(0.3, 1 + (28 - p.age) / 30)) /
+      100,
+  ) * 100;
+/** Salário semanal: depende só do que o atleta entrega hoje. Cai após os 31. */
+export const wage = (p: Player) =>
+  round(
+    250 +
+      468 *
+        (rating(p) / 50) ** 3 *
+        (p.age > 31 ? Math.max(0.7, 1 - (p.age - 31) * 0.04) : 1),
+  );
 const weights = [
   [4, 4, 5, 6, 3],
   [7, 7, 5, 6, 0, 1],
@@ -727,6 +741,9 @@ export function answerProposal(g: Game, id: number, accept: boolean) {
   mail(g, p!.name + " vendido a " + buyer.name + " por " + money(x.price));
   return true;
 }
+/** Limite de torcida do mercado de cada divisão (Séries A a D e Liga de Acesso). */
+export const fanCap = (g: Game) =>
+  [60000, 40000, 25000, 15000, 15000][team(g).division ?? 4] ?? 15000;
 export const capacity = (g: Game) => 1000 + 500 * g.fac[0];
 export const cost = (g: Game, i: number) =>
   i === 0 ? 48000 : 25000 * (g.fac[i] + 1);
@@ -1116,9 +1133,9 @@ function match(g: Game, f: Fixture): Match {
     });
   if (f.a === 0) pay(g, m.crowd * 12, "Bilheteria · " + clubs[1].name);
   if (mine(f)) {
-    g.fans = Math.max(
-      400,
-      g.fans + (m.winner === 0 ? 65 : m.winner < 0 ? 6 : -28),
+    g.fans = Math.min(
+      fanCap(g),
+      Math.max(400, g.fans + (m.winner === 0 ? 65 : m.winner < 0 ? 6 : -28)),
     );
     mail(
       g,
@@ -1237,15 +1254,18 @@ function finances(g: Game) {
     mail(g, p.name + " foi para " + to.name + ". Comissão de " + money(fee));
   }
   g.marketing += (g.fac[6] - g.marketing) * 0.3;
-  g.fans += round(g.marketing * 15);
+  g.fans += round(
+    g.marketing * 15 * Math.max(0, 1 - g.fans / fanCap(g)),
+  );
   pay(g, 13000 + g.fans * 2, "Patrocínio e sócios");
   pay(
     g,
-    round(g.fans * (g.fac[4] * 0.65 + g.fac[5] * 0.45)),
+    round(g.fans * (g.fac[4] * 0.45 + g.fac[5] * 0.3)),
     "Lojas e clube social",
   );
   pay(g, -expenses(g), "Folha e manutenção");
-  if (g.cash < 0) pay(g, g.cash * 0.05, "Juros de 5%");
+  // 5% ao mês, cobrados em quatro semanas (1,25% por semana).
+  if (g.cash < 0) pay(g, g.cash * 0.0125, "Juros de 5% ao mês");
   mail(g, "Fechamento semanal · caixa de " + money(g.cash));
 }
 export function advance(g: Game) {

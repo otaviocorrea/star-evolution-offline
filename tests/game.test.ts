@@ -16,6 +16,11 @@ import {
   forms,
   upcoming,
   powers,
+  wage,
+  value,
+  rating,
+  fanCap,
+  type Player,
 } from "../src/game";
 test("temporadas, copa e resultados coerentes", () => {
   for (let seed = 0; seed < 8; seed++) {
@@ -264,4 +269,51 @@ test("modo Brasil: proposta e oferta usam clubes e mantêm o save serializável"
     advance(copy);
   }
   assert.deepEqual(copy, g);
+});
+
+test("juros do saldo negativo são de 5% ao mês, não por semana", () => {
+  const g = newGame("Clube A", 123);
+  g.cash = -100000;
+  for (let i = 0; i < 7; i++) advance(g);
+  const juros = g.ledger.find((l) => l.title.startsWith("Juros"));
+  assert.ok(juros);
+  assert.ok(juros.amount < -800 && juros.amount > -2500, String(juros.amount));
+});
+
+test("salário e valor seguem a habilidade na posição, não a idade", () => {
+  const g = newGame("Clube A", 123);
+  const base = g.clubs[0].players[0];
+  const make = (age: number, level: number): Player => ({
+    ...base,
+    age,
+    s: base.s.map(() => level),
+  });
+  // Mais qualidade nunca paga menos, em nenhuma idade.
+  for (const age of [18, 24, 28, 32, 36])
+    for (let level = 30; level < 90; level += 5) {
+      assert.ok(wage(make(age, level + 5)) >= wage(make(age, level)));
+      assert.ok(value(make(age, level + 5)) >= value(make(age, level)));
+    }
+  // Veterano melhor ganha mais que o jovem pior; o jovem só vale mais a igualdade.
+  assert.ok(wage(make(32, 66)) > wage(make(18, 60)));
+  assert.ok(wage(make(18, 60)) === wage(make(27, 60)));
+  assert.ok(value(make(18, 60)) > value(make(30, 60)));
+  assert.equal(rating(make(25, 50)), 50);
+});
+
+test("o salário considera a posição do atleta", () => {
+  const g = newGame("Clube A", 123);
+  const base = g.clubs[0].players[0];
+  const goleiro: Player = { ...base, age: 25, s: base.s.map(() => 30) };
+  goleiro.s[4] = goleiro.s[5] = goleiro.s[6] = goleiro.s[3] = goleiro.s[2] = 90;
+  const fraco: Player = { ...base, age: 25, s: base.s.map(() => 40) };
+  assert.ok(wage(goleiro) > wage(fraco));
+});
+
+test("a torcida respeita o teto da divisão mesmo com marketing máximo", () => {
+  const g = newGame("Clube A", 123);
+  g.fac[6] = 6;
+  g.fans = fanCap(g) - 50;
+  for (let i = 0; i < 70; i++) advance(g);
+  assert.ok(g.fans <= fanCap(g), String(g.fans));
 });
