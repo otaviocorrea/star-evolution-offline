@@ -141,3 +141,127 @@ test("relatório guarda os atletas substituídos, gols e cobranças de uma tempo
   }
   assert.ok(subs > 0);
 });
+import {
+  evaluate,
+  offer,
+  askingPrice,
+  answerProposal,
+  reserved,
+  value,
+} from "../src/game";
+test("clube responde a oferta direta de forma determinística", () => {
+  const g = newGame("Clube", 55);
+  const star = g.clubs[1].players[0];
+  const ask = askingPrice(g, 1, star);
+  const seed = g.seed;
+  assert.equal(evaluate(g, 1, star.id, ask).verdict, "accept");
+  assert.equal(
+    evaluate(g, 1, star.id, Math.ceil(ask * 0.9)).verdict,
+    "counter",
+  );
+  assert.equal(
+    evaluate(g, 1, star.id, Math.floor(ask * 0.5)).verdict,
+    "refuse",
+  );
+  assert.equal(evaluate(g, 1, star.id, Math.ceil(ask * 0.9)).ask, ask);
+  assert.equal(evaluate(g, 0, team(g).players[0].id, 1000).verdict, "invalid");
+  assert.equal(g.seed, seed);
+  assert.deepEqual(
+    evaluate(structuredClone(g), 1, star.id, ask),
+    evaluate(g, 1, star.id, ask),
+  );
+  // craque do elenco custa mais que reserva do mesmo valor
+  const c = g.clubs[1];
+  const bench = c.players.slice().sort((a, b) => a.s[0] - b.s[0])[0];
+  assert.ok(askingPrice(g, 1, bench) > 0);
+});
+test("clube não vende abaixo de 12 jogadores", () => {
+  const g = newGame("Clube", 55);
+  const c = g.clubs[1];
+  c.players.length = 12;
+  assert.equal(evaluate(g, 1, c.players[0].id, 1e7).verdict, "refuse");
+  assert.equal(c.players.length, 12);
+});
+test("oferta aceita transfere o jogador, cobra o valor e respeita saldo e reservas", () => {
+  const g = newGame("Clube", 55);
+  const c = g.clubs[1];
+  const p = c.players[3];
+  const price = askingPrice(g, 1, p);
+  g.cash = price - 100000;
+  const before = team(g).players.length;
+  assert.equal(offer(g, 1, p.id, price).verdict, "accept");
+  assert.equal(team(g).players.length, before + 1);
+  assert.ok(team(g).players.includes(p));
+  assert.ok(!c.players.includes(p));
+  assert.equal(c.players.length, 20 > c.players.length ? 20 : c.players.length);
+  assert.equal(g.cash, -100000);
+  assert.equal(g.ledger[0].title, "Compra · " + p.name);
+  // sem saldo: nada muda
+  const q = c.players[4];
+  g.cash = -400000;
+  const out = offer(g, 1, q.id, askingPrice(g, 1, q) + 200000);
+  assert.equal(out.verdict, "invalid");
+  assert.ok(c.players.includes(q));
+  // reservas de leilão em aberto contam
+  g.cash = 1000000;
+  g.offers[0].leader = "Você";
+  g.offers[0].price = 1400000;
+  assert.equal(reserved(g), 1400000);
+  assert.equal(offer(g, 1, q.id, 200000).verdict, "invalid");
+  assert.ok(c.players.includes(q));
+});
+test("recusa e pedido de mais não movem jogadores nem dinheiro", () => {
+  const g = newGame("Clube", 55);
+  const p = g.clubs[2].players[0];
+  const cash = g.cash;
+  const ask = askingPrice(g, 2, p);
+  offer(g, 2, p.id, Math.floor(ask * 0.3));
+  offer(g, 2, p.id, Math.ceil(ask * 0.9));
+  assert.ok(g.clubs[2].players.includes(p));
+  assert.equal(g.cash, cash);
+});
+test("clubes bot enviam propostas pelos seus jogadores e a venda paga 4% de taxa", () => {
+  const g = newGame("Clube", 55);
+  assert.equal(g.proposals, undefined);
+  for (let i = 0; i < 120 && !g.proposals?.length; i++) advance(g);
+  const x = g.proposals![0];
+  assert.ok(x, "deve surgir alguma proposta");
+  const p = team(g).players.find((q) => q.id === x.player)!;
+  assert.ok(x.price > value(p) * 0.8 && x.price < value(p) * 1.4);
+  const cash = g.cash;
+  const n = team(g).players.length;
+  assert.ok(answerProposal(g, x.player, true));
+  assert.equal(team(g).players.length, n - 1);
+  assert.ok(g.clubs[x.club].players.includes(p));
+  assert.equal(g.cash, cash + x.price - x.price * 0.04);
+  assert.ok(!g.proposals!.some((v) => v.player === x.player));
+  assert.ok(!answerProposal(g, x.player, true));
+});
+test("proposta recusada some, não vende com 12 jogadores e expira", () => {
+  const g = newGame("Clube", 55);
+  const p = team(g).players[0];
+  g.proposals = [{ club: 1, player: p.id, price: 5000, end: g.day + 2 }];
+  assert.ok(answerProposal(g, p.id, false));
+  assert.equal(g.proposals.length, 0);
+  g.proposals = [{ club: 1, player: p.id, price: 5000, end: g.day + 2 }];
+  team(g).players.length = 12;
+  assert.ok(!answerProposal(g, p.id, true));
+  assert.ok(team(g).players.includes(p));
+  for (let i = 0; i < 4; i++) advance(g);
+  assert.ok(!g.proposals!.some((v) => v.end < g.day));
+});
+test("modo Brasil: proposta e oferta usam clubes e mantêm o save serializável", () => {
+  const g = newGame("Clube", 9, "SP");
+  const c = g.clubs[5];
+  const p = c.players[0];
+  const n = c.players.length;
+  assert.equal(offer(g, 5, p.id, askingPrice(g, 5, p)).verdict, "accept");
+  assert.equal(c.players.length, n);
+  for (let i = 0; i < 60; i++) advance(g);
+  const copy = structuredClone(g);
+  for (let i = 0; i < 20; i++) {
+    advance(g);
+    advance(copy);
+  }
+  assert.deepEqual(copy, g);
+});

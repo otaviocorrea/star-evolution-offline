@@ -853,3 +853,43 @@ body,
 .brGame small{color:#a3b69f;font:10px Verdana}
 .classic .brGame .fixture:disabled{opacity:1;color:#ccc;cursor:default}
 .classic .brGame .fixture.me,.classic .brNav button{color:#b5ed76}
+.clubsPage {
+  padding: 19px 14px;
+  height: 555px;
+  overflow: auto;
+}
+.clubsPage .incoming {
+  margin: 8px 0;
+  padding: 6px;
+  border: 1px solid #365934;
+}
+.clubsPage .clubsGrid {
+  display: grid;
+  grid-template-columns: 210px 1fr 290px;
+  gap: 10px;
+  margin-top: 8px;
+}
+.clubsPage .clubList {
+  display: flex;
+  flex-direction: column;
+  max-height: 400px;
+  overflow: auto;
+}
+.clubsPage .clubList .on,
+.clubsPage tr.on {
+  background: #365934;
+}
+.clubsPage .squad {
+  max-height: 400px;
+  overflow: auto;
+}
+.clubsPage .sheet input {
+  width: 110px;
+}
+.clubsPage .answer.accept {
+  color: #9fe29f;
+}
+.clubsPage .answer.refuse,
+.clubsPage .answer.invalid {
+  color: #f0a0a0;
+}

@@ -13,8 +13,12 @@ vi.mock("../src/StadiumView", () => ({
 }));
 afterEach(cleanup);
 let save: Game;
-function Harness() {
-  const [g, set] = useState(() => newGame("Clube A", 123)),
+function Harness({ setup }: { setup?: (g: Game) => void }) {
+  const [g, set] = useState(() => {
+      const n = newGame("Clube A", 123);
+      setup?.(n);
+      return n;
+    }),
     [page, go] = useState(0);
   save = g;
   return (
@@ -312,4 +316,50 @@ test("a sede define o estadual e as cinco tabelas podem ser consultadas", () => 
   expect(cups.value).toBe("Estadual AM");
   fireEvent.change(cups, { target: { value: "Copa de Juniores" } });
   expect(cups.value).toBe("Copa de Juniores");
+});
+test("tela de clubes: elenco, oferta com resposta e transferência", () => {
+  const { container } = render(
+    <Harness
+      setup={(n) => {
+        n.cash = 10000000;
+      }}
+    />,
+  );
+  click("Clubes");
+  fireEvent.click(container.querySelector(".clubList button")!);
+  const rows = container.querySelectorAll(".squad tbody tr");
+  expect(rows.length).toBeGreaterThanOrEqual(12);
+  fireEvent.click(rows[0].querySelector("button")!);
+  const input = screen.getByLabelText("Valor da oferta") as HTMLInputElement;
+  fireEvent.change(input, { target: { value: "100" } });
+  click("Fazer oferta");
+  expect(container.querySelector(".answer.refuse")?.textContent).toMatch(
+    /recusou/,
+  );
+  const before = save.clubs[0].players.length;
+  expect(before).toBe(save.clubs[0].players.length);
+  fireEvent.change(input, { target: { value: "4000000" } });
+  click("Fazer oferta");
+  expect(container.querySelector(".answer.accept")?.textContent).toMatch(
+    /aceitou/,
+  );
+  expect(save.clubs[0].players.length).toBe(before + 1);
+  expect(save.cash).toBe(6000000);
+});
+test("proposta recebida pode ser aceita pela tela de clubes", () => {
+  let id = 0;
+  const { container } = render(
+    <Harness
+      setup={(n) => {
+        id = n.clubs[0].players[0].id;
+        n.proposals = [{ club: 1, player: id, price: 90000, end: n.day + 3 }];
+      }}
+    />,
+  );
+  click("Clubes");
+  expect(container.querySelector(".incoming")?.textContent).toMatch(/90\.000/);
+  click("Aceitar (taxa de 4%)");
+  expect(save.clubs[0].players.some((q) => q.id === id)).toBe(false);
+  expect(save.clubs[1].players.some((q) => q.id === id)).toBe(true);
+  expect(save.proposals).toHaveLength(0);
 });

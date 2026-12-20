@@ -1769,6 +1769,7 @@ export function Classic({
                 <button onClick={() => nav(10)}>Carreira</button>
               </Panel>
             )}
+            {page === 22 && <Clubs g={g} edit={edit} />}
             {page === 15 && <Stadium g={g} edit={edit} />}
             {page >= 31 && page <= 36 && (
               <Panel title="Alterar Patrimônio">
@@ -1818,7 +1819,7 @@ export function Classic({
       </div>
       <div className="bottom">
         <div className="offline">
-          Temporada {g.season} · v{VERSION.split('.').slice(0, 2).join('.')}
+          Temporada {g.season} · v{VERSION.split(".").slice(0, 2).join(".")}
           <br />
           {date(g.day)} · Semana{" "}
           {g.brazil ? ((E.week(g) - 1) % 52) + 1 : E.week(g)}
@@ -1832,6 +1833,7 @@ export function Classic({
         {icon("BtnMail", "Correio", () => nav(12))}
         <button onClick={() => nav(14)}>Uniforme</button>
         <button onClick={() => nav(6)}>Mercado</button>
+        <button onClick={() => nav(22)}>Clubes</button>
         <button onClick={() => nav(18)}>Manual</button>
         <button onClick={() => nav(2)}>Escalar</button>
         <button
@@ -1930,6 +1932,222 @@ export function Agency({ g, edit }: { g: Game; edit: Edit }) {
         Valor total investido {money(deals.reduce((n, a) => n + a.price, 0))}　
         Rendimento {money(deals.reduce((n, a) => n + a.earned, 0))}
       </p>
+    </div>
+  );
+}
+
+export function Clubs({ g, edit }: { g: Game; edit: Edit }) {
+  const [division, setDivision] = useState(-1),
+    [uf, setUf] = useState(""),
+    [ci, pickClub] = useState(0),
+    [pid, pickPlayer] = useState(0),
+    [price, setPrice] = useState(0),
+    [answer, setAnswer] = useState<E.Answer>();
+  const clubs = g.clubs
+    .map((c, i) => ({ c, i }))
+    .filter(
+      ({ c, i }) =>
+        i > 0 &&
+        (division < 0 || c.division === division) &&
+        (!uf || c.uf === uf),
+    );
+  const shown = clubs.slice(0, 120);
+  const club = ci ? g.clubs[ci] : undefined;
+  const p = club?.players.find((q) => q.id === pid);
+  const open = (i: number) => {
+    pickClub(i);
+    pickPlayer(0);
+    setAnswer(undefined);
+  };
+  const choose = (q: Player) => {
+    pickPlayer(q.id);
+    setPrice(E.value(q));
+    setAnswer(undefined);
+  };
+  const free = g.cash - E.reserved(g);
+  const incoming = g.proposals ?? [];
+  const send = (amount: number) => {
+    let result: E.Answer | undefined;
+    edit((d) => {
+      result = E.offer(d, ci, pid, amount);
+    });
+    setAnswer(result);
+  };
+  return (
+    <div className="clubsPage">
+      <div className="head">Clubes e propostas</div>
+      {incoming.length > 0 && (
+        <div className="incoming">
+          <b>Propostas recebidas</b>
+          {incoming.map((x) => {
+            const q = team(g).players.find((v) => v.id === x.player);
+            if (!q) return null;
+            return (
+              <div key={x.player}>
+                {g.clubs[x.club].name} oferece <b>{money(x.price)}</b> por{" "}
+                {q.name} (valor {money(E.value(q))}) · até {date(x.end)}{" "}
+                <button
+                  disabled={team(g).players.length <= E.minRoster}
+                  onClick={() =>
+                    edit((d) => E.answerProposal(d, x.player, true))
+                  }
+                >
+                  Aceitar (taxa de 4%)
+                </button>{" "}
+                <button
+                  onClick={() =>
+                    edit((d) => E.answerProposal(d, x.player, false))
+                  }
+                >
+                  Recusar
+                </button>
+              </div>
+            );
+          })}
+        </div>
+      )}
+      <div className="filters">
+        <label>
+          Divisão{" "}
+          <select
+            value={division}
+            onChange={(e) => {
+              setDivision(+e.target.value);
+              open(0);
+            }}
+          >
+            <option value={-1}>Todas</option>
+            {divisions.map((d, i) => (
+              <option key={d} value={i}>
+                {d}
+              </option>
+            ))}
+          </select>
+        </label>{" "}
+        {g.brazil && (
+          <label>
+            UF{" "}
+            <select
+              value={uf}
+              onChange={(e) => {
+                setUf(e.target.value);
+                open(0);
+              }}
+            >
+              <option value="">Todas</option>
+              {Object.keys(states).map((u) => (
+                <option key={u} value={u}>
+                  {u}
+                </option>
+              ))}
+            </select>
+          </label>
+        )}{" "}
+        {clubs.length} clubes
+      </div>
+      <div className="clubsGrid">
+        <div className="clubList">
+          {shown.map(({ c, i }) => (
+            <button
+              key={i}
+              className={i === ci ? "on" : ""}
+              onClick={() => open(i)}
+            >
+              {c.name}
+              {c.division !== undefined && " · " + divisions[c.division]}
+            </button>
+          ))}
+        </div>
+        <div className="squad">
+          {club ? (
+            <>
+              <h3>
+                {club.name} · {club.players.length} jogadores
+              </h3>
+              <table>
+                <thead>
+                  <tr>
+                    {[
+                      "Nome",
+                      "Idade",
+                      "Geral",
+                      "Valor",
+                      "Salário",
+                      "Condição",
+                    ].map((x) => (
+                      <th key={x}>{x}</th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {club.players
+                    .slice()
+                    .sort((a, b) => E.overall(b) - E.overall(a))
+                    .map((q) => (
+                      <tr key={q.id} className={q.id === pid ? "on" : ""}>
+                        <td>
+                          <button onClick={() => choose(q)}>{q.name}</button>
+                        </td>
+                        <td>{q.age}</td>
+                        <td>{E.overall(q)}</td>
+                        <td>{money(E.value(q))}</td>
+                        <td>{money(E.wage(q))}</td>
+                        <td>
+                          {q.injury
+                            ? q.injury + " dias lesionado"
+                            : "Disponível"}
+                        </td>
+                      </tr>
+                    ))}
+                </tbody>
+              </table>
+            </>
+          ) : (
+            <p>Escolha um clube para ver o elenco.</p>
+          )}
+        </div>
+        <div className="sheet">
+          {p && club && (
+            <>
+              <h3>{p.name}</h3>
+              <Bio p={p} club={club.name} />
+              <Attributes p={p} />
+              <p>Caixa disponível {money(free)} · o limite é −R$ 500 mil</p>
+              <input
+                aria-label="Valor da oferta"
+                type="number"
+                min={100}
+                step={100}
+                value={price}
+                onChange={(e) => {
+                  setPrice(Math.round(+e.target.value));
+                  setAnswer(undefined);
+                }}
+              />{" "}
+              <button
+                className="bevel"
+                disabled={free - price < -500000 || price <= 0}
+                onClick={() => send(price)}
+              >
+                Fazer oferta
+              </button>
+            </>
+          )}
+          {answer && (
+            <p className={"answer " + answer.verdict}>
+              {answer.reason}{" "}
+              {answer.verdict === "counter" && (
+                <button
+                  disabled={free - answer.ask < -500000}
+                  onClick={() => send(answer.ask)}
+                >
+                  Aceitar {money(answer.ask)}
+                </button>
+              )}
+            </p>
+          )}
+        </div>
+      </div>
     </div>
   );
 }

@@ -192,6 +192,12 @@ export type Match = Fixture & {
   stadiumName?: string;
   shootout?: { side: number; name: string; scored: boolean }[];
 };
+export type Proposal = {
+  club: number;
+  player: number;
+  price: number;
+  end: number;
+};
 export type Crest = {
   shape: number;
   mark: number;
@@ -211,6 +217,7 @@ export type Game = {
   bench?: number[];
   instructions?: number[];
   version: 1;
+  proposals?: Proposal[];
   agents?: {
     id: number;
     name: string;
@@ -585,6 +592,140 @@ function market(g: Game) {
   }
   g.offers = g.offers.filter((o) => o.end > g.day);
   refill(g);
+}
+
+// Ofertas diretas: nada aqui consome a semente; as respostas derivam dela, do
+// dia e dos envolvidos, então repetir a mesma oferta no mesmo dia dá o mesmo
+// resultado.
+function mixed(...n: number[]) {
+  let h = 2166136261;
+  for (const x of n) {
+    h = Math.imul(h ^ (x | 0), 16777619);
+    h ^= h >>> 15;
+    h = Math.imul(h, 2246822507);
+    h ^= h >>> 13;
+  }
+  return (h >>> 0) / 4294967296;
+}
+const hundreds = (n: number) => Math.max(100, round(n / 100) * 100);
+export const minRoster = 12;
+export function askingPrice(g: Game, club: number, p: Player) {
+  const c = g.clubs[club];
+  const rank = c.players
+    .slice()
+    .sort((a, b) => overall(b) - overall(a) || a.id - b.id)
+    .findIndex((q) => q.id === p.id);
+  const role = rank < 3 ? 1.5 : rank < 11 ? 1.2 : 1;
+  const size = c.players.length <= 14 ? 1.25 : c.players.length >= 21 ? 0.9 : 1;
+  const mood = 0.92 + 0.16 * mixed(g.seed, g.day, club, p.id);
+  return hundreds(value(p) * role * size * mood);
+}
+export type Answer = {
+  verdict: "accept" | "counter" | "refuse" | "invalid";
+  ask: number;
+  reason: string;
+};
+export function evaluate(
+  g: Game,
+  club: number,
+  id: number,
+  price: number,
+): Answer {
+  const c = g.clubs[club];
+  const p = club > 0 && c?.players.find((q) => q.id === id);
+  if (!p || !Number.isSafeInteger(price) || price <= 0 || price > 1e8)
+    return { verdict: "invalid", ask: 0, reason: "Oferta inválida." };
+  if (c.players.length <= minRoster)
+    return {
+      verdict: "refuse",
+      ask: 0,
+      reason: c.name + " precisa manter ao menos 12 jogadores.",
+    };
+  const ask = askingPrice(g, club, p);
+  if (price >= ask)
+    return { verdict: "accept", ask, reason: c.name + " aceitou a oferta." };
+  if (price >= ask * 0.85)
+    return {
+      verdict: "counter",
+      ask,
+      reason: c.name + " pede " + money(ask) + " por " + p.name + ".",
+    };
+  return {
+    verdict: "refuse",
+    ask,
+    reason: c.name + " recusou: a oferta ficou muito abaixo do esperado.",
+  };
+}
+function replacement(g: Game, c: Club, index: number) {
+  c.players[index] = g.brazil
+    ? BR.prospect(g, c, index)
+    : player(g, int(g, 4), 41, 18);
+}
+export function offer(g: Game, club: number, id: number, price: number) {
+  const answer = evaluate(g, club, id, price);
+  if (answer.verdict === "invalid") return answer;
+  if (g.cash - reserved(g) - price < -500000)
+    return {
+      ...answer,
+      verdict: "invalid" as const,
+      reason: "Saldo insuficiente, considerando as propostas em aberto.",
+    };
+  if (answer.verdict !== "accept") return answer;
+  const c = g.clubs[club];
+  const index = c.players.findIndex((q) => q.id === id);
+  const p = c.players[index];
+  replacement(g, c, index);
+  team(g).players.push(p);
+  pay(g, -price, "Compra · " + p.name);
+  mail(g, p.name + " contratado de " + c.name + " por " + money(price));
+  return answer;
+}
+function proposals(g: Game) {
+  const mineNow = team(g).players;
+  const list = (g.proposals ?? []).filter(
+    (x) => x.end >= g.day && mineNow.some((p) => p.id === x.player),
+  );
+  if (
+    list.length < 3 &&
+    mineNow.length > minRoster &&
+    g.clubs.length > 1 &&
+    mixed(g.seed, g.day, 1) < 0.3
+  ) {
+    const open = mineNow.filter((p) => !list.some((x) => x.player === p.id));
+    const p = open[Math.floor(mixed(g.seed, g.day, 2) * open.length)];
+    const club = 1 + Math.floor(mixed(g.seed, g.day, 3) * (g.clubs.length - 1));
+    if (p) {
+      const price = hundreds(value(p) * (0.85 + 0.5 * mixed(g.seed, g.day, 4)));
+      list.push({ club, player: p.id, price, end: g.day + 3 });
+      mail(
+        g,
+        g.clubs[club].name + " oferece " + money(price) + " por " + p.name,
+      );
+    }
+  }
+  if (list.length || g.proposals) g.proposals = list;
+}
+export function answerProposal(g: Game, id: number, accept: boolean) {
+  const x = g.proposals?.find((v) => v.player === id);
+  if (!x) return false;
+  const roster = team(g).players;
+  const p = roster.find((q) => q.id === id);
+  if (accept && (!p || roster.length <= minRoster)) return false;
+  g.proposals = g.proposals!.filter((v) => v !== x);
+  if (!accept) return true;
+  const buyer = g.clubs[x.club];
+  roster.splice(roster.indexOf(p!), 1);
+  if (buyer.players.length < 23) buyer.players.push(p!);
+  else {
+    const weakest = buyer.players.reduce((a, q) =>
+      overall(q) < overall(a) ? q : a,
+    );
+    buyer.players[buyer.players.indexOf(weakest)] = p!;
+  }
+  pay(g, x.price, "Venda · " + p!.name);
+  pay(g, -x.price * 0.04, "Taxa de venda");
+  mail(g, p!.name + " vendido a " + buyer.name + " por " + money(x.price));
+  return true;
 }
 export const capacity = (g: Game) => 1000 + 500 * g.fac[0];
 export const cost = (g: Game, i: number) =>
@@ -1196,6 +1337,7 @@ export function advance(g: Game) {
     g.work = null;
   }
   market(g);
+  proposals(g);
   if (g.day % 7 === 4) train(g);
   if (g.day % 7 === 6) finances(g);
   const today = g.fixtures
