@@ -27,6 +27,8 @@ jobs:
             bundles: nsis
             glob: 'src-tauri/target/release/bundle/nsis/*.exe'
     runs-on: ${{ matrix.os }}
+    env:
+      APPLE_CERTIFICATE: ${{ secrets.APPLE_CERTIFICATE }}
     steps:
       - uses: actions/checkout@v4
 
@@ -54,6 +56,20 @@ jobs:
       - run: npm ci
 
       - name: Compila
+        if: runner.os != 'macOS' || env.APPLE_CERTIFICATE == ''
+        run: npx tauri build --bundles ${{ matrix.bundles }}
+
+      # Com certificado Developer ID nos secrets, assina e notariza o app.
+      # Sem eles, o passo acima gera um app com assinatura ad hoc (signingIdentity "-").
+      - name: Compila, assina e notariza (macOS)
+        if: runner.os == 'macOS' && env.APPLE_CERTIFICATE != ''
+        env:
+          APPLE_CERTIFICATE: ${{ secrets.APPLE_CERTIFICATE }}
+          APPLE_CERTIFICATE_PASSWORD: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
+          APPLE_SIGNING_IDENTITY: ${{ secrets.APPLE_SIGNING_IDENTITY }}
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          APPLE_PASSWORD: ${{ secrets.APPLE_PASSWORD }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
         run: npx tauri build --bundles ${{ matrix.bundles }}
 
       - uses: actions/upload-artifact@v4
@@ -76,5 +92,5 @@ jobs:
         run: |
           ls -la dist-bin
           gh release view "${{ inputs.tag }}" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1 \
-            || gh release create "${{ inputs.tag }}" --repo "$GITHUB_REPOSITORY" --title "${{ inputs.tag }}" --notes "Executáveis para Linux (AppImage), macOS (DMG) e Windows (instalador .exe). Sem assinatura digital."
+            || gh release create "${{ inputs.tag }}" --repo "$GITHUB_REPOSITORY" --title "${{ inputs.tag }}" --notes "Executáveis para Linux (AppImage), macOS (DMG) e Windows (instalador .exe). No macOS sem Developer ID, abra com clique direito > Abrir, ou rode: xattr -dr com.apple.quarantine \"/Applications/Star Evolution Offline.app\""
           gh release upload "${{ inputs.tag }}" dist-bin/* --repo "$GITHUB_REPOSITORY" --clobber

@@ -110,7 +110,15 @@ Abra o endereço local exibido pelo Vite. Para jogar sem servidor de desenvolvim
 | npm test | Testes do simulador e da interface |
 | npm run balance -- 64 | Ensaio do formato de oito clubes com 64 sementes para cada uma das 21 combinações |
 
-O alvo desktop configurado é macOS. Windows, Linux e dispositivos móveis ainda precisam de validação. Não há instalador assinado incluído.
+O alvo desktop configurado é macOS. Windows, Linux e dispositivos móveis ainda precisam de validação.
+
+### Instalação e assinatura no macOS
+
+Os instaladores ficam em [Releases](https://github.com/otaviocorrea/star-evolution-offline/releases). O app do macOS recebe assinatura ad hoc, sem Developer ID. Na primeira abertura, use clique direito > Abrir, ou rode `xattr -dr com.apple.quarantine "/Applications/Star Evolution Offline.app"`. Para assinar e notarizar no workflow, cadastre nos secrets do repositório `APPLE_CERTIFICATE`, `APPLE_CERTIFICATE_PASSWORD`, `APPLE_SIGNING_IDENTITY`, `APPLE_ID`, `APPLE_PASSWORD` e `APPLE_TEAM_ID`.
+
+### Aviso de nova versão
+
+Ao abrir, o jogo consulta uma vez a API pública do GitHub (`releases/latest`). Se houver versão mais nova, mostra um aviso com o botão Baixar, que abre a página do release no navegador. Essa é a única conexão de rede do jogo. Sem internet, nada aparece, e nenhum dado da carreira é enviado. Dispensar esconde o aviso daquela versão.
 
 ### Mapa do código
 

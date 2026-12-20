@@ -562,3 +562,18 @@ select {
     font-size: 10px;
   }
 }
+.update {
+  position: fixed;
+  z-index: 50;
+  left: 50%;
+  bottom: 12px;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  padding: 8px 14px;
+  background: #132722;
+  border: 1px solid var(--lime);
+  border-radius: 6px;
+  box-shadow: 0 4px 18px #000a;
+}

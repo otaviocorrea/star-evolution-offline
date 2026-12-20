@@ -30,6 +30,7 @@ fn load(app: tauri::AppHandle, slot: String) -> Result<Option<String>, String> {
 }
 fn main() {
     tauri::Builder::default()
+        .plugin(tauri_plugin_opener::init())
         .invoke_handler(tauri::generate_handler![save, load])
         .run(tauri::generate_context!())
         .expect("Falha ao abrir Star Evolution");

@@ -1,5 +1,6 @@
 import { defineConfig,type Plugin } from "vite";
 import { existsSync } from 'node:fs'
+import { readFileSync } from 'node:fs'
 import {viteSingleFile} from "vite-plugin-singlefile";
 
 // Os arquivos do tema local são opcionais. O clone público usa o tema vetorial.
@@ -19,4 +20,4 @@ const theme:Plugin={
  return {code:css,map:null}
  }
 }
-export default defineConfig(({mode})=>({base:'./',plugins:[theme,...(mode==='portable'?[viteSingleFile()]:[])],build:{outDir:mode==='portable'?'portable':'dist'}}))
+export default defineConfig(({mode})=>({base:'./',define:{__APP_VERSION__:JSON.stringify(JSON.parse(readFileSync('package.json','utf8')).version)},plugins:[theme,...(mode==='portable'?[viteSingleFile()]:[])],build:{outDir:mode==='portable'?'portable':'dist'}}))

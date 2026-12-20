@@ -1,5 +1,10 @@
 # Histórico de versões
 
+## Não publicado
+
+- Aviso dentro do jogo quando há release mais novo no GitHub.
+- App do macOS com assinatura ad hoc e suporte a assinatura e notarização pelo workflow.
+
 ## 0.4.0 · Temporada brasileira
 
 - Escolha obrigatória da sede entre 27 unidades federativas. A criação gera 1.350 clubes fictícios e 27 mil profissionais.

@@ -8,6 +8,7 @@ import { save, load } from "./storage";
 import "./style.css";
 
 import { Classic, Agency } from "./Classic";
+import { UpdateBanner } from "./UpdateBanner";
 const { mine, team, round, money, date, skills, overall, standings } = E;
 const colors = [
   "#bafb6a",
@@ -264,6 +265,7 @@ function Career({ initial }: { initial: Game }) {
   const last = g.results.find(mine);
   return (
     <>
+      <UpdateBanner />
       <Classic
         g={g}
         page={page}

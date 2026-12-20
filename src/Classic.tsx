@@ -1,3 +1,4 @@
+import { VERSION } from "./version";
 import { divisions, states, accessLeaders } from "./brasil";
 import { MatchReport } from "./MatchReport";
 import { Lineup } from "./Lineup";
@@ -1813,7 +1814,7 @@ export function Classic({
       </div>
       <div className="bottom">
         <div className="offline">
-          Temporada {g.season} · v0.4
+          Temporada {g.season} · v{VERSION.split('.').slice(0, 2).join('.')}
           <br />
           {date(g.day)} · Semana{" "}
           {g.brazil ? ((E.week(g) - 1) % 52) + 1 : E.week(g)}
