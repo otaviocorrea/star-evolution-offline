@@ -1,0 +1,34 @@
+{
+  "name": "star-evolution-offline",
+  "private": true,
+  "version": "0.2.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "test": "node --import tsx --test tests/*.test.ts && vitest run tests/interface.test.tsx",
+    "desktop": "tauri build --bundles app",
+    "portable": "vite build --mode portable",
+    "balance": "node --import tsx scripts/balance.ts"
+  },
+  "dependencies": {
+    "@tauri-apps/api": "^2",
+    "react": "^19",
+    "react-dom": "^19",
+    "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2",
+    "@testing-library/react": "^16.3.3",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "@types/three": "^0.187.0",
+    "jsdom": "^31.3.0",
+    "prettier": "^3",
+    "tsx": "^4",
+    "typescript": "^5.9",
+    "vite": "^7",
+    "vite-plugin-singlefile": "^2",
+    "vitest": "^5.1.2"
+  }
+}

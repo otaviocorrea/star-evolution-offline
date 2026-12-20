@@ -1,0 +1,21 @@
+node_modules/
+dist/
+portable/
+src-tauri/target/
+src-tauri/gen/
+.DS_Store
+release/
+# Arquivos de terceiros para uso local
+src/classic/
+src/display.ttf
+docs/layout.json
+tools/layout.py
+*.exe
+*.sqlite*
+*.app/
+*.dmg
+*.sp
+.env*
+carreira*.json
+*.log
+__pycache__/
