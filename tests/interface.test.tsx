@@ -257,22 +257,39 @@ test("Próximo jogo abre o relatório automaticamente e o último relatório vol
 import { App } from "../src/App";
 import { load } from "../src/storage";
 test("primeiro acesso vazio, criação persistente e cancelamento seguro", async () => {
+  await import("fake-indexeddb/auto");
   localStorage.clear();
-  const view = render(<App initial={null}/>);
+  const view = render(<App initial={null} />);
   expect(await load()).toBeNull();
-  expect((screen.getByText("Criar clube") as HTMLButtonElement).disabled).toBe(true);
-  fireEvent.change(screen.getByLabelText("Nome do clube"),{target:{value:"  União Azul  "}});
-  fireEvent.change(screen.getByLabelText("Seu nome de dirigente"),{target:{value:"Ana"}});
+  expect((screen.getByText("Criar clube") as HTMLButtonElement).disabled).toBe(
+    true,
+  );
+  fireEvent.change(screen.getByLabelText("Nome do clube"), {
+    target: { value: "  União Azul  " },
+  });
+  fireEvent.change(screen.getByLabelText("Seu nome de dirigente"), {
+    target: { value: "Ana" },
+  });
+  expect((screen.getByText("Criar clube") as HTMLButtonElement).disabled).toBe(
+    true,
+  );
+  fireEvent.change(screen.getByLabelText("Estado do clube"), {
+    target: { value: "RS" },
+  });
   fireEvent.click(screen.getByText("Criar clube"));
-  await screen.findByTitle("Opções e carreira");
+  await screen.findByTitle("Opções e carreira", {}, { timeout: 4000 });
   const saved = await load();
   expect(saved?.clubs[0].name).toBe("União Azul");
+  expect(saved?.clubs[0].uf).toBe("RS");
+  expect(saved?.clubs.length).toBe(1350);
   expect(saved?.owner).toBe("Ana");
   view.unmount();
-  render(<App initial={saved}/>);
+  render(<App initial={saved} />);
   fireEvent.click(screen.getByTitle("Opções e carreira"));
   fireEvent.click(screen.getByText("Nova carreira"));
-  expect((screen.getByLabelText("Nome do clube") as HTMLInputElement).value).toBe("");
+  expect(
+    (screen.getByLabelText("Nome do clube") as HTMLInputElement).value,
+  ).toBe("");
   fireEvent.click(screen.getByText("Cancelar"));
   expect((await load())?.clubs[0].name).toBe("União Azul");
 });
