@@ -1,12 +1,12 @@
 # Star Evolution Offline
 
-Simulador de gestão de futebol para um jogador. Crie um clube, monte o elenco, dispute a liga e a copa e administre as contas ao longo das temporadas. A versão 0.3.0 funciona localmente, sem servidor de partidas, cadastro remoto ou conexão durante o jogo.
+Simulador de gestão de futebol para um jogador. Crie um clube, monte o elenco, dispute a liga e a copa e administre as contas ao longo das temporadas. A versão 0.4.0 funciona localmente, sem servidor de partidas, cadastro remoto ou conexão durante o jogo.
 
 Esta é uma adaptação independente e não oficial. Os menus e o fluxo foram estudados a partir do manual e de registros históricos de [escalação](https://www.facebook.com/photo.php?fbid=155101467837179) e [relatório](https://www.facebook.com/photo.php?fbid=155101451170514). O simulador foi implementado por aproximação. As fórmulas do servidor histórico são desconhecidas. O repositório usa um tema vetorial próprio e não inclui o cliente antigo nem seus recursos gráficos.
 
 ## Primeira semana
 
-1. Abra a aplicação conforme a seção [Desenvolvimento](#desenvolvimento). Sem carreira salva, o jogo pede o nome do clube e do dirigente. Use pelo menos dois caracteres em cada nome, escolha duas cores diferentes e, se quiser, informe região e estádio. Confira a prévia e clique em **Criar clube**.
+1. Abra a aplicação conforme a seção [Desenvolvimento](#desenvolvimento). Sem carreira salva, o jogo pede o nome do clube e do dirigente. Use pelo menos dois caracteres em cada nome, escolha duas cores diferentes e, escolha o estado do clube e, se quiser, informe o estádio. Confira a prévia e clique em **Criar clube**.
 2. Você começa com R$ 320.000, 1.850 torcedores, 20 jogadores e um estádio de 2.000 lugares. Em **Clube**, edite o escudo ou clique na camisa para personalizar o uniforme. Para o escudo, use uma imagem própria PNG, JPG ou WebP de até 5 MB.
 3. Confira a energia dos titulares em **Jogadores**. Abra **Escalação**, escolha uma formação e defina reservas, capitão e cobradores. Salve o plano.
 4. Para testar o elenco, marque um amistoso em **Jogos** antes de quarta-feira, se a data estiver livre. Ajuste o treino antes de quinta. Confira o caixa antes do fechamento de sábado.
@@ -14,9 +14,30 @@ Esta é uma adaptação independente e não oficial. Os menus e o fluxo foram es
 
 ## Calendário e competições
 
-A temporada tem 98 dias. Oito clubes disputam a liga em turno e returno, com 14 rodadas aos domingos. A vitória vale três pontos e o empate vale um. Acompanhe a classificação e o saldo de gols. Na copa, os oito participantes jogam eliminatórias em quartas-feiras reservadas. Empates são decididos nos pênaltis. Amistosos não dão pontos na liga.
+**Para entrar no formato brasileiro**, abra **Opções e carreira → Nova carreira**. Se já existe um save de oito clubes, ele conserva as regras de 98 dias. Para manter uma segunda cópia, use a gravação manual antes de confirmar. Confira o [histórico de versões](CHANGELOG.md).
 
-Os outros clubes são controlados pelo simulador. A região identifica o clube. Não há usuários conectados, competições regionais online, agendamento com outros dirigentes, assinaturas VIP ou pagamentos reais.
+Ao fundar o clube, escolha entre os 26 estados e o Distrito Federal. A sede define o estadual. O jogo cria 50 clubes por unidade federativa contando o seu, totalizando 1.350 equipes fictícias e 27 mil profissionais. Seu time inicia na Série D. A temporada dura 52 semanas, com 16.971 jogos oficiais no país.
+
+| Competição | Datas | Regulamento |
+|---|---|---|
+| 27 estaduais | Domingos das semanas 1 a 6 | 50 times da mesma UF em eliminatórias |
+| Séries A, B, C e D | Domingos das semanas 7 a 44 | 20 times por série, ida e volta, 38 rodadas |
+| Liga de Acesso | Domingos alternados das semanas 7 a 41 | 127 grupos de dez, ida e volta, 18 rodadas |
+| Copa do Brasil | Quartas a cada três semanas, da 7 à 37 | Todos os 1.350 clubes, 11 fases |
+| Copa de Juniores | Quartas a cada três semanas, da 8 à 38 | Todos os clubes com equipes de até 20 anos |
+| Encerramento | Semanas 45 a 52 | Preparação, amistosos, treinamento e obrigações financeiras |
+
+Nas ligas, uma vitória vale três pontos e um empate vale um. Os desempates usam saldo, gols marcados e nome. Os quatro últimos de cada série descem e os quatro primeiros das séries B, C e D sobem. Os quatro melhores líderes da Liga de Acesso entram na Série D. Consulte **Clube → Divisão** para mudar de tabela. Em **Liga de Acesso**, escolha **Líderes** para comparar os grupos. A troca de divisão ocorre na virada da temporada.
+
+As eliminatórias são em jogo único com pênaltis no empate. Na primeira fase, 14 clubes por estadual e 698 em cada copa nacional avançam por sorteio, sem jogar. Os próximos confrontos aparecem quando a fase anterior termina. Acesse **Jogos → Copas e estaduais** para acompanhar resultados e campeões. Os jogos do seu time aparecem primeiro. O histórico detalhado prioriza suas partidas e as rodadas recentes, enquanto os demais confrontos de copa guardam placares e pênaltis.
+
+Em **Juniores**, expanda **Copa de Juniores** para ver os titulares previstos. A comissão combina atletas da academia e profissionais de até 20 anos, completando o grupo com jovens locais até ter pelo menos 16 disponíveis. Os complementos não entram automaticamente no elenco profissional. A partida da base usa cópias, sem alterar energia, lesões ou gols dos profissionais.
+
+### Como os rivais jogam
+
+Os clubes começam em cinco níveis com variação individual de habilidades e possibilidade de destaques. Antes de cada partida, o treinador automático calcula a melhor atribuição de jogadores disponíveis às posições em cada um dos sete esquemas. A escolha maximiza a soma de aptidão por função, considerando energia e indisponibilidades. Isso não prevê o resultado da partida.
+
+Leilões incluem jogadores retirados de elencos reais da simulação. O time vendedor abre espaço para uma revelação, e o atleta leiloado pode ser contratado ou retornar sem propostas. Na virada anual, os adversários ajustam seu nível à divisão e substituem um veterano por um jovem. Essas regras são próprias da versão offline. Não há contas online nem pagamentos reais.
 
 ## Elenco e tática
 
@@ -56,7 +77,7 @@ Na maquete 3D, arraste para girar e selecione um dos oito setores para examinar 
 
 ## Finanças, mercado e agenciamento
 
-Aos sábados, confira receitas, salários, instalações e comissão técnica. O saldo negativo gera juros de 5%. Bilheteria em casa, lojas, clube social e premiações ajudam a cobrir os custos. O campeão da copa recebe R$ 100 mil. A premiação da liga depende da colocação.
+Aos sábados, confira receitas, salários, instalações e comissão técnica. O saldo negativo gera juros de 5%. Bilheteria em casa, lojas, clube social e premiações ajudam a cobrir os custos. A Copa do Brasil paga R$ 100 mil ao campeão, o estadual R$ 50 mil e a Copa de Juniores R$ 30 mil. A premiação da liga depende da colocação.
 
 No mercado, compare o salário e a condição do atleta antes do lance. O dinheiro de propostas em aberto fica reservado. Ao vender, estabeleça o lance inicial e acompanhe o leilão de quatro dias. A venda cobra 4% de taxa e deve preservar ao menos 12 jogadores no elenco. Sem comprador, o jogador volta ao clube. Agenciamento é uma operação separada, com custo de 2,5% e possível comissão de 5% sobre transferências simuladas.
 
@@ -65,7 +86,7 @@ No mercado, compare o salário e a condição do atleta antes do lance. O dinhei
 - O jogo grava automaticamente. Em **Opções e carreira**, faça também uma cópia manual antes de uma experiência importante. Restaurar uma cópia altera a carreira ativa.
 - **Nova carreira** abre o formulário vazio. Cancelar mantém o progresso. Confirmar guarda a campanha ativa no espaço **Carreira anterior**. Há apenas uma vaga anterior e uma cópia manual independente.
 - No macOS, o Tauri grava em `~/Library/Application Support/br.skillfall.starevolutionoffline/carreira.sqlite3`. Feche o jogo antes de copiar o banco. **Exportar JSON** permite inspecionar os dados. Evite publicar arquivos com nomes ou imagens pessoais.
-- No navegador, os dados ficam no armazenamento local daquele perfil e origem. Trocar de porta, mover o HTML ou limpar dados pode tornar a carreira inacessível. O navegador e o aplicativo não compartilham progresso. O HTML portátil não incorpora o save.
+- No navegador, os dados ficam no IndexedDB daquele perfil e origem, com leitura de saves antigos do localStorage. Trocar de porta, mover o HTML ou limpar dados pode tornar a carreira inacessível. O navegador e o aplicativo não compartilham progresso. O HTML portátil não incorpora o save.
 
 ## Desenvolvimento
 
@@ -87,12 +108,13 @@ Abra o endereço local exibido pelo Vite. Para jogar sem servidor de desenvolvim
 | npm run portable | HTML autônomo em portable/index.html |
 | npm run desktop | Aplicativo macOS em src-tauri/target/release/bundle/macos/ |
 | npm test | Testes do simulador e da interface |
-| npm run balance -- 64 | Ensaio reproduzível com 64 sementes para cada uma das 21 combinações |
+| npm run balance -- 64 | Ensaio do formato de oito clubes com 64 sementes para cada uma das 21 combinações |
 
 O alvo desktop configurado é macOS. Windows, Linux e dispositivos móveis ainda precisam de validação. Não há instalador assinado incluído.
 
 ### Mapa do código
 
+- [Brasil](src/brasil.ts) gera as equipes, organiza a temporada e otimiza as escalações. [Testes nacionais](tests/brasil.test.ts) verificam duas temporadas completas.
 - [Motor](src/game.ts) e [posições](src/positions.ts) controlam calendário, simulação, finanças e escalações.
 - [Cadastro](src/Setup.tsx), [carreira](src/App.tsx) e [telas](src/Classic.tsx) organizam o fluxo.
 - [Escalação](src/Lineup.tsx), [partida](src/MatchReport.tsx), [relatório](src/FinalReport.tsx) e [estádio](src/StadiumView.tsx) implementam as telas especializadas.
