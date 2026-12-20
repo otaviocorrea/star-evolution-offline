@@ -1,0 +1,355 @@
+.lineup {
+  position: absolute;
+  inset: 0;
+  color: #bcbfba;
+  font:
+    700 12px Verdana,
+    Arial;
+}
+.lineup > div,
+.lineup > label,
+.lineup > button {
+  position: absolute;
+}
+.lineMatch,
+.lineName {
+  top: 19px;
+  left: 14px;
+  width: 493px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  padding: 0 10px;
+}
+.lineName {
+  left: 516px;
+}
+.lineup .lineName small {
+  font: 11px Verdana;
+  color: #a9cda1;
+  margin-left: 12px;
+}
+.linePitch {
+  top: 56px;
+  left: 104px;
+  width: 315px;
+  height: 500px;
+  background: url("./classic/LineupBackground.jpg");
+}
+.lineup .role1 {
+  --tone: #a2ccef;
+}
+.lineup .role2 {
+  --tone: #b8df92;
+}
+.lineup .role3 {
+  --tone: #efbd8d;
+}
+.classic .mark {
+  position: absolute;
+  width: 41px;
+  height: 24px;
+  color: var(--tone, #eee);
+  font: 700 10px Verdana;
+  outline: 1px dotted #697862;
+}
+.classic .mark:disabled {
+  opacity: 0.44;
+  color: #acbda5;
+  outline: none;
+}
+.classic .mark.taken {
+  background: #0b160ce8;
+  outline: 1px solid var(--tone, #ddd);
+  box-shadow: 0 1px 3px #000;
+}
+.classic .mark.taken small {
+  display: block;
+  font: bold 10px Arial;
+  color: #eee;
+}
+.classic .mark.inspecting,
+.classic .mark:hover:not(:disabled) {
+  background: #486335;
+  outline: 1px solid white;
+  text-decoration: none;
+}
+.lineInfo,
+.lineFormation {
+  left: 15px;
+  width: 85px;
+  top: 81px;
+  text-align: center;
+  font-size: 11px;
+}
+.lineInfo div {
+  color: var(--tone);
+  margin: 22px 0;
+  line-height: 17px;
+}
+.lineInfo p {
+  font: 16px Star;
+}
+.lineFormation {
+  top: 469px;
+}
+.lineFormation strong {
+  display: block;
+  font: 16px Star;
+  margin: 7px auto;
+  color: #cfe4ca;
+}
+.lineStyle {
+  top: 365px;
+  left: 10px;
+  text-align: center;
+  width: 92px;
+}
+.lineup .lineStyle select {
+  display: block;
+  width: 90px;
+  font: 10px Verdana;
+  padding: 0;
+  margin: 4px 0;
+}
+.lineStatus {
+  top: 561px;
+  left: 14px;
+  width: 493px;
+  text-align: center;
+  color: #cedaa3;
+  font-size: 11px;
+}
+.lineAttrs {
+  top: 61px;
+  left: 524px;
+  display: grid;
+  grid-template-columns: 238px 238px;
+  line-height: 16px;
+}
+.lineAttrs div:nth-child(5),
+.lineAttrs div:nth-child(6) {
+  margin-top: 8px;
+}
+.lineAttrs b {
+  display: inline-block;
+  width: 118px;
+  text-align: right;
+}
+.lineAttrs span {
+  color: #b0cba7;
+  margin-left: 5px;
+}
+.lineStarters {
+  top: 175px;
+  left: 509px;
+  width: 294px;
+}
+.lineTitle {
+  height: 24px;
+  padding-left: 101px;
+  text-align: center;
+  padding-right: 30px;
+  font: 13px/22px Star;
+}
+.lineup .lineTitle select {
+  position: absolute;
+  left: 0;
+  top: -1px;
+  width: 95px;
+  font-size: 10px;
+  padding: 0;
+}
+.lineRow {
+  display: grid;
+  grid-template-columns: 101px 163px 30px;
+  height: 26px;
+  align-items: center;
+}
+.lineRow.empty {
+  display: block;
+  text-align: center;
+  line-height: 26px;
+  font-size: 10px;
+  color: #a6aa9a;
+}
+.lineRow > button:first-child {
+  text-align: right;
+  padding-right: 7px;
+}
+.lineRow > button:nth-child(3) {
+  font: bold 17px Arial;
+}
+.lineRow.highlighted > button:first-child {
+  color: #f2dc99;
+}
+.classic .linePick {
+  border: 1px inset #aaa;
+  background: #20251a;
+  text-align: left;
+  position: relative;
+  width: 163px;
+  height: 20px;
+  padding: 1px 16px 1px 4px;
+  font-size: 11px;
+  color: #d7dcd3;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.classic .linePick span {
+  position: absolute;
+  top: 0;
+  right: 0;
+  background: #adafa8;
+  color: #111;
+  width: 15px;
+  line-height: 18px;
+  text-align: center;
+}
+.classic .linePick:hover:not(:disabled),
+.classic .linePick[aria-expanded="true"] {
+  background: #42593b;
+  text-decoration: none;
+}
+.lineQuick {
+  display: block;
+  text-align: center;
+  margin: 4px 30px 0 101px;
+}
+.lineup .lineQuick select,
+.lineup .lineBench select {
+  display: block;
+  margin: 2px 0 0;
+  width: 163px;
+}
+.lineBench {
+  top: 177px;
+  left: 818px;
+  width: 163px;
+  text-align: center;
+}
+.lineup .lineBench h4 {
+  margin: 11px 0 4px;
+  font: 13px/17px Star;
+}
+.lineBench > div {
+  height: 40px;
+}
+.lineBench .linePick {
+  display: block;
+  margin-top: 2px;
+}
+.lineup .lineBench > label {
+  display: block;
+  margin: 0;
+  height: 44px;
+}
+.lineup .lineDefault {
+  left: 524px;
+  margin: 0;
+  top: 536px;
+  cursor: pointer;
+}
+.classic .lineDefault input {
+  width: 14px;
+  height: 14px;
+  vertical-align: middle;
+}
+.lineSave {
+  left: 818px;
+  top: 534px;
+  width: 163px;
+  height: 25px;
+}
+.lineDismiss {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 5;
+}
+.lineMenu,
+.lineCompare {
+  position: absolute;
+  z-index: 6;
+  top: 174px;
+  left: 510px;
+  width: 300px;
+  max-height: 380px;
+  overflow: auto;
+  border: 1px solid #809579;
+  background: #080e08;
+  box-shadow: 0 4px 15px #000;
+}
+.lineMenu .windows {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+}
+.classic .lineMenu > button {
+  display: grid;
+  grid-template-columns: 1fr 85px 26px;
+  text-align: left;
+  width: 100%;
+  padding: 4px 6px;
+  font-size: 11px;
+}
+.classic .lineMenu > button:hover,
+.classic .lineMenu > button:focus {
+  background: #45583b;
+  text-decoration: none;
+}
+.lineCompare {
+  inset: 33px 85px;
+  width: auto;
+  max-height: none;
+  text-align: center;
+  padding: 6px;
+}
+.lineCompare table {
+  width: 100%;
+  margin-bottom: 8px;
+}
+.lineCompare td {
+  padding: 4px;
+}
+
+.classic .clock {
+  display: flex;
+  gap: 16px;
+}
+.lineup .lineBench > label,
+.lineup .lineQuick,
+.lineup .lineDefault {
+  font-size: 12px;
+}
+.lineup .head {
+  clip-path: polygon(
+    6px 0,
+    calc(100% - 6px) 0,
+    100% 6px,
+    100% calc(100% - 6px),
+    calc(100% - 6px) 100%,
+    6px 100%,
+    0 calc(100% - 6px),
+    0 6px
+  );
+}
+.classic .lineup .mark:not(.taken):disabled {
+  color: var(--tone, #ccc);
+  opacity: 0.66;
+}
+.classic .lineup .mark:not(.taken):not(:disabled) {
+  background: #1b301985;
+  outline: 1px solid #566848;
+}
+.classic .lineup .mark:not(.taken):hover:not(:disabled) {
+  background: #517245;
+}
+.lineup .lineMatch,
+.lineup .lineName {
+  background: none;
+  text-align: left;
+  padding-left: 10px;
+  font-size: 14px;
+}

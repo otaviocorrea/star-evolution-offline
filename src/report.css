@@ -1,0 +1,497 @@
+.matchReport {
+  position: absolute;
+  inset: 0;
+  color: #b1b1b1;
+  font:
+    700 11px/16px Verdana,
+    Arial;
+}
+.reportHeading {
+  position: absolute;
+  left: 23px;
+  top: 20px;
+  width: 979px;
+  height: 32px;
+  background: linear-gradient(#0c120b, #283a23, #090f08);
+  border-block: 2px ridge #484e42;
+  display: grid;
+  grid-template-columns: 1fr 100px 1fr;
+  font:
+    18px/27px Star,
+    Arial;
+  text-align: center;
+  color: #c9d9c9;
+}
+.reportHeading span {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.reportHeading strong {
+  color: white;
+  font-weight: 400;
+}
+.reportSide,
+.reportMiddle {
+  position: absolute;
+  top: 52px;
+  height: 506px;
+  background: #000e;
+  border-bottom: 1px solid #4a5144;
+}
+.reportSide {
+  left: 23px;
+  width: 217px;
+  border-left: 1px solid #424a40;
+  overflow: auto;
+  scrollbar-width: thin;
+}
+.reportSide.side1 {
+  left: 786px;
+  border-right: 1px solid #424a40;
+}
+.reportMiddle {
+  left: 240px;
+  width: 546px;
+  text-align: center;
+  border-inline: 1px solid #465047;
+}
+.reportPlayer {
+  height: 35px;
+  padding: 1px 5px;
+  border-bottom: 1px solid #30362d;
+}
+.reportPlayer > div {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.reportPlayer > div:first-child span {
+  width: 20px;
+  text-align: center;
+  color: #799974;
+}
+.reportPlayer > div:first-child b {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.side0 .reportPlayer > div:first-child,
+.side1 .matchNumbers {
+  flex-direction: row-reverse;
+}
+.reportPlayer.substitute {
+  background: #111a11;
+}
+.reportPlayer:not(.substitute) + .substitute {
+  margin-top: 15px;
+}
+.matchNumbers > * {
+  width: 36px;
+  text-align: center;
+  color: #b7c4a7;
+}
+.matchNumbers b {
+  font-size: 12px;
+  color: #aacea2;
+}
+.matchNumbers small {
+  font-size: 10px;
+  color: #999;
+}
+.cardYellow {
+  display: inline-block;
+  background: #e5c349;
+  width: 8px;
+  height: 11px;
+}
+.reportTabs,
+.replayControls {
+  position: absolute;
+  bottom: 1px;
+  left: 0;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+.classic .matchReport .bevel {
+  width: 129px;
+  height: 21px;
+  padding: 0;
+  font-size: 11px;
+}
+.reportTabs button[aria-pressed="true"] {
+  border-style: inset;
+  color: #eee;
+  background: #273e28;
+}
+.replayControls {
+  bottom: 28px;
+}
+.replayControls button:not(.bevel) {
+  width: 77px;
+}
+.liveTitle,
+.matchMinute {
+  height: 20px;
+  line-height: 20px;
+  font-size: 13px;
+}
+.liveTitle {
+  margin-top: 3px;
+  color: #9aca92;
+}
+.matchMemo {
+  position: absolute;
+  left: 31px;
+  top: 44px;
+  width: 485px;
+  height: 409px;
+  overflow: auto;
+  scrollbar-width: none;
+  background: #080e07;
+  border: 2px inset #364331;
+  padding: 3px 10px;
+  text-align: left;
+  user-select: text;
+  font-weight: 400;
+}
+.matchMemo p {
+  margin: 9px 0;
+  line-height: 16px;
+}
+.matchMemo b {
+  color: #aacaa6;
+}
+.matchMemo .isGoal {
+  color: #d6edac;
+  font-weight: bold;
+}
+.matchMemo .infraction {
+  color: #d9bc82;
+}
+.memoScroll {
+  position: absolute;
+  top: 221px;
+  right: 3px;
+  width: 21px;
+}
+.matchReport .memoScroll .bevel {
+  width: 21px;
+  min-width: 21px;
+  margin-bottom: 3px;
+}
+.matchNotes {
+  padding: 19px 9px 0;
+}
+.notePair {
+  display: grid;
+  grid-template-columns: 134px 1fr 1fr 134px;
+  line-height: 16px;
+}
+.notePair span:first-child,
+.standouts > div:first-child {
+  text-align: left;
+}
+.notePair span:last-child,
+.standouts > div:last-child {
+  text-align: right;
+}
+.notePair b,
+.standouts strong,
+.attendance b,
+.attendance strong {
+  color: #adcaa6;
+}
+.ballShare {
+  display: flex;
+  width: 260px;
+  margin: 3px auto 0;
+  justify-content: space-between;
+  font-size: 12px;
+}
+.posBar {
+  width: 260px;
+  height: 6px;
+  margin: 6px auto 20px;
+  background: #886961;
+}
+.posBar div {
+  background: #7daf78;
+  height: 100%;
+}
+.sectorGap {
+  height: 10px;
+}
+.chances {
+  margin-top: 18px;
+}
+.standouts {
+  margin-top: 17px;
+  display: flex;
+  justify-content: space-between;
+}
+.standouts strong,
+.attendance strong {
+  display: block;
+  margin-bottom: 6px;
+}
+.attendance {
+  margin-top: 24px;
+  line-height: 18px;
+}
+.matchReport .attendance h4 {
+  margin: 6px;
+}
+.reportPitch {
+  width: 500px;
+  height: 315px;
+  margin: 14px auto 12px;
+  position: relative;
+  background: url("./classic/LineupBgHorizontal.bmp") center/cover;
+}
+.classic .reportPitch button {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  width: 20px;
+  height: 20px;
+  font: bold 11px Arial;
+  border: 1px solid #fff;
+  border-radius: 50%;
+  color: white;
+  background: #225990;
+}
+.classic .reportPitch .side1 {
+  background: #92332d;
+}
+.classic .reportPitch button:hover {
+  background: #49693a;
+  z-index: 3;
+}
+.showTeams {
+  position: absolute;
+  bottom: 25px;
+  width: 100%;
+  display: flex;
+  gap: 18px;
+  justify-content: center;
+}
+.showTeams label {
+  margin: 0;
+  font-size: 11px;
+}
+.showTeams input {
+  width: 14px;
+  height: 14px;
+  vertical-align: middle;
+  margin-right: 4px;
+}
+.missingPlan {
+  margin: 170px 54px;
+}
+.matchReport .reportHeading {
+  background: #020502;
+  border: none;
+  line-height: 32px;
+}
+.matchReport .reportHeading span:first-child {
+  text-align: right;
+}
+.matchReport .reportHeading span:last-child {
+  text-align: left;
+}
+.reportSide .reportPlayer {
+  padding: 0;
+  background: #020402;
+  height: 35px;
+  border: 0;
+}
+.reportSide .reportPlayer > div {
+  height: 16px;
+  gap: 1px;
+  margin-bottom: 1px;
+  background: #354c34;
+  color: #cddcca;
+}
+.reportSide .reportPlayer > div:first-child span {
+  width: 27px;
+  background: #080b07;
+  color: #c3d4bf;
+}
+.reportSide .reportPlayer > div:first-child b {
+  flex: 1;
+  text-align: center;
+}
+.reportSide .matchNumbers {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  background: #020402 !important;
+}
+.reportSide .matchNumbers > * {
+  background: #364f35;
+  width: auto;
+  height: 16px;
+  color: #d7e6ca;
+}
+.reportSide.side1 .matchNumbers {
+  direction: rtl;
+}
+.reportSide.side1 .matchNumbers > * {
+  direction: ltr;
+}
+.reportSide .emptyPlayer > div + div {
+  background: repeating-linear-gradient(
+    to right,
+    #354c34 0 42px,
+    #020402 42px 43px
+  );
+}
+.reportSide .reportPlayer:nth-child(12) {
+  margin-top: 15px;
+}
+.reportMiddle .reportTabs .bevel {
+  width: 121px;
+}
+.classic .reportPitch .shirt {
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  width: 18px;
+  height: 27px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.classic .shirt canvas,
+.classic .finalVerdict canvas {
+  width: auto !important;
+  height: 100%;
+  filter: drop-shadow(1px 2px 1px #1119);
+}
+.shirt span {
+  position: absolute;
+  top: 20px;
+  font: 700 9px Verdana;
+  color: white;
+  text-shadow:
+    0 1px 3px #000,
+    1px 0 #111;
+}
+.classic .shirt:hover {
+  outline: 1px dotted white;
+}
+.classic .finalReport {
+  background: none;
+  border: none;
+  border-radius: 0;
+  padding: 0 16px;
+  margin: 0;
+  height: 474px;
+  text-align: center;
+  overflow: auto;
+  box-shadow: none;
+}
+.classic .finalReport h2 {
+  margin: 10px 0 2px;
+  font:
+    17px Star,
+    Arial;
+  color: #dae8cd;
+  line-height: 26px;
+}
+.finalVerdict {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 6px auto;
+  height: 76px;
+  width: 86%;
+  gap: 8px;
+}
+.finalVerdict strong {
+  display: block;
+  font:
+    17px Star,
+    Arial;
+  color: #bee6a9;
+  line-height: 20px;
+}
+.finalVerdict b {
+  display: block;
+  margin-top: 5px;
+}
+.scoring {
+  height: 72px;
+  overflow: auto;
+  scrollbar-width: thin;
+  border-block: 1px solid #31412e;
+  padding: 5px 0;
+  font-weight: 400;
+  color: #ced8ca;
+}
+.scoring > div,
+.finalStats > div {
+  display: grid;
+  grid-template-columns: 1fr 55px 1fr;
+  line-height: 19px;
+}
+.scoring b {
+  color: #c1d6ad;
+}
+.finalStats {
+  margin: 9px 0;
+}
+.finalStats > div {
+  grid-template-columns: 1fr 155px 1fr;
+  line-height: 23px;
+}
+.finalStats > div:nth-child(odd) {
+  background: #1e2b1d;
+}
+.finalStats strong {
+  color: #c6e2b8;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.finalCrowd {
+  line-height: 18px;
+  font-weight: 400;
+}
+.finalLinks {
+  display: flex;
+  justify-content: center;
+  gap: 35px;
+  margin: 13px 0;
+  align-items: center;
+}
+.classic .clock .lastReport {
+  color: #cae5b8;
+  border-right: 1px solid #445542;
+  padding-right: 12px;
+}
+.classic .showTeams label {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+}
+.classic .showTeams input {
+  width: 14px;
+  height: 14px;
+  accent-color: #83a975;
+}
+.classic .showTeams label:first-child {
+  flex-direction: row-reverse;
+}
+.classic .reportPitch .shirt:focus-visible {
+  outline: 2px solid white;
+}
+.matchReport .finalStats strong {
+  min-width: 0;
+}
+.matchReport .finalVerdict strong {
+  overflow-wrap: anywhere;
+}
+.classic .shirt svg,.classic .finalVerdict svg{height:100%;width:auto}
