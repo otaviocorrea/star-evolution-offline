@@ -1,6 +1,6 @@
 # Histórico de versões
 
-## Não publicado
+## 0.4.1 · Avisos de versão e app assinado
 
 - Aviso dentro do jogo quando há release mais novo no GitHub.
 - App do macOS com assinatura ad hoc e suporte a assinatura e notarização pelo workflow.
