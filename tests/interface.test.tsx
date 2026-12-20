@@ -293,3 +293,21 @@ test("primeiro acesso vazio, criação persistente e cancelamento seguro", async
   fireEvent.click(screen.getByText("Cancelar"));
   expect((await load())?.clubs[0].name).toBe("União Azul");
 });
+
+test("a sede define o estadual e as cinco tabelas podem ser consultadas", () => {
+  const g = newGame("Azul", 92, "AM");
+  render(<App initial={g} />);
+  fireEvent.click(screen.getByText("Série D"));
+  const select = screen.getByLabelText("Divisão") as HTMLSelectElement;
+  expect(select.options.length).toBe(5);
+  fireEvent.change(select, { target: { value: "4" } });
+  expect(
+    (screen.getByLabelText("Grupo") as HTMLSelectElement).options.length,
+  ).toBe(128);
+  fireEvent.click(screen.getAllByText("Copas e estaduais")[0]);
+  const cups = screen.getByLabelText("Competição") as HTMLSelectElement;
+  expect(cups.options.length).toBe(29);
+  expect(cups.value).toBe("Estadual AM");
+  fireEvent.change(cups, { target: { value: "Copa de Juniores" } });
+  expect(cups.value).toBe("Copa de Juniores");
+});
