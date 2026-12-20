@@ -1,12 +1,12 @@
 {
   "productName": "Star Evolution Offline",
-  "version": "0.4.1",
+  "version": "0.5.0",
   "identifier": "br.skillfall.starevolutionoffline",
   "build": { "beforeBuildCommand": "npm run build", "frontendDist": "../dist" },
   "app": {
     "windows": [
       {
-        "title": "Star Evolution Offline · 0.4",
+        "title": "Star Evolution Offline · 0.5",
         "width": 1280,
         "height": 850,
         "minWidth": 800,

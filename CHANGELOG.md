@@ -1,6 +1,6 @@
 # Histórico de versões
 
-## Não publicado
+## 0.5.0 · Clubes rivais e economia revisada
 
 - Economia revisada: salário e valor seguem a habilidade na melhor posição, e não a média geral nem a idade.
 - Juros do saldo negativo passam de 5% por semana para 5% ao mês.
