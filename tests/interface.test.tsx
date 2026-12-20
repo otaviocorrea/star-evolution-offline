@@ -39,7 +39,9 @@ const click = (s: string) => fireEvent.click(screen.getByText(s));
 test("escudo tem editor próprio, salva e permite cancelar", () => {
   const { container } = render(<Harness />);
   expect(container.textContent).not.toMatch(/online|offline|VIP/i);
-  click("Editar escudo");
+  expect(save.crest).toBeUndefined();
+  expect(screen.getByText("Sem escudo")).toBeTruthy();
+  click("Criar escudo");
   fireEvent.change(container.querySelector(".identity input")!, {
     target: { value: "Aurora" },
   });

@@ -1,7 +1,7 @@
 import { states } from "./brasil";
 import React, { useState } from "react";
 import { newGame, type Game } from "./game";
-import { Badge, Kit, original } from "./sprites";
+import { Kit } from "./sprites";
 import "./setup.css";
 
 export function Setup({
@@ -20,7 +20,6 @@ export function Setup({
     [busy, setBusy] = useState(false),
     [error, fail] = useState("");
   const colors = [primary, ink, "#141c25", primary];
-  const crest = { ...original, year: "", primary, secondary: "#102130", ink };
   const ready =
     club.trim().length >= 2 &&
     owner.trim().length >= 2 &&
@@ -46,7 +45,6 @@ export function Setup({
     g.owner = owner.trim();
 
     g.stadium = stadium.trim() || "Estádio " + club.trim();
-    g.crest = crest;
     g.colors = colors;
     g.kit = 21;
     setBusy(true);
@@ -120,7 +118,6 @@ export function Setup({
           </div>
           <div className="clubPreview">
             <div>
-              <Badge name={club.trim() || "★"} crest={crest} />
               <Kit colors={colors} />
             </div>
             <div>

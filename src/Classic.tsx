@@ -1292,8 +1292,12 @@ function Club({
         title="Editar escudo e clube"
         onClick={() => go(21)}
       >
-        <Badge name={c.name} crest={g.crest} />
-        <span>Editar escudo</span>
+        {g.crest ? (
+          <Badge name={c.name} crest={g.crest} />
+        ) : (
+          <div className="noCrest">Sem escudo</div>
+        )}
+        <span>{g.crest ? "Editar escudo" : "Criar escudo"}</span>
       </button>
       <button
         className="kitPic"

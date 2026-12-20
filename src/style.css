@@ -577,3 +577,12 @@ select {
   border-radius: 6px;
   box-shadow: 0 4px 18px #000a;
 }
+.noCrest {
+  display: grid;
+  place-items: center;
+  width: 200px;
+  height: 250px;
+  color: var(--muted);
+  border: 2px dashed var(--edge);
+  border-radius: 8px;
+}
